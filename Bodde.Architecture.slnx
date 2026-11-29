@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bodde.Architecture.Application/Bodde.Architecture.Application.csproj" />
+    <Project Path="src/Bodde.Architecture.Domain/Bodde.Architecture.Domain.csproj" />
+    <Project Path="src/Bodde.Architecture.Infrastructure.EFCore/Bodde.Architecture.Infrastructure.EFCore.csproj" />
+    <Project Path="src/Bodde.Architecture.Presentation.MinimalApi/Bodde.Architecture.Presentation.MinimalApi.csproj" />
+  </Folder>
+</Solution>
