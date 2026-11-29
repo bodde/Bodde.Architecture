@@ -1,4 +1,12 @@
 <Solution>
+  <Folder Name="/samples/" />
+  <Folder Name="/samples/Bodde.Timesheet/">
+    <Project Path="samples/Bodde.Timesheet/Bodde.Timesheet.Api/Bodde.Timesheet.Api.csproj" />
+    <Project Path="samples/Bodde.Timesheet/Bodde.Timesheet.AppHost/Bodde.Timesheet.AppHost.csproj" />
+    <Project Path="samples/Bodde.Timesheet/Bodde.Timesheet.Application/Bodde.Timesheet.Application.csproj" />
+    <Project Path="samples/Bodde.Timesheet/Bodde.Timesheet.Domain/Bodde.Timesheet.Domain.csproj" />
+    <Project Path="samples/Bodde.Timesheet/Bodde.Timesheet.Infrastructure/Bodde.Timesheet.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Bodde.Architecture.Application/Bodde.Architecture.Application.csproj" />
     <Project Path="src/Bodde.Architecture.Domain/Bodde.Architecture.Domain.csproj" />
