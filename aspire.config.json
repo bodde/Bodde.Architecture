@@ -1,0 +1,8 @@
+{
+  "appHost": {
+    "path": "samples/Bodde.Timesheet/Bodde.Timesheet.AppHost/Bodde.Timesheet.AppHost.csproj"
+  },
+  "sdk": {
+    "version": "17.0.0"
+  }
+}

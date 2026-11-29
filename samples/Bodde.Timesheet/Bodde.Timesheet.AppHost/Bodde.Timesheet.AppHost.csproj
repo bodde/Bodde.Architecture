@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.1.0">
+<Project Sdk="Aspire.AppHost.Sdk/17.0.0">
 
   <ItemGroup>
     <ProjectReference Include="..\Bodde.Timesheet.Api\Bodde.Timesheet.Api.csproj" />
