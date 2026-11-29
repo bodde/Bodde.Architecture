@@ -1,8 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/17.0.0">
-
-  <ItemGroup>
-    <ProjectReference Include="..\Bodde.Timesheet.Api\Bodde.Timesheet.Api.csproj" />
-  </ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -11,5 +7,10 @@
     <Nullable>enable</Nullable>
     <UserSecretsId>2e99ad6f-db55-4c65-93fb-ab622229fae5</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.0" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
+  </ItemGroup>
 
 </Project>

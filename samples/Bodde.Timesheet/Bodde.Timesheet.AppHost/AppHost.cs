@@ -1,5 +1,5 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-builder.AddProject<Projects.Bodde_Timesheet_Api>("api");
+var apiService = builder.AddDotnetProject("apiservice", "../Bodde.Timesheet.Api/Bodde.Timesheet.Api.csproj");
 
 builder.Build().Run();
