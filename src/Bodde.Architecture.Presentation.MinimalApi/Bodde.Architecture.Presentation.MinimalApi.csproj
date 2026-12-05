@@ -13,5 +13,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Bodde.Architecture.Domain\Bodde.Architecture.Domain.csproj" />
   </ItemGroup>
+    
+  <ItemGroup>
+    <PackageReference Include="Bodde.Common.Extensions" Version="2.0.0" />
+  </ItemGroup>
   
 </Project>

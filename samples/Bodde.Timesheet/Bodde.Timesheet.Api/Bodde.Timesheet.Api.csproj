@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Bodde.Architecture.Presentation.MinimalApi\Bodde.Architecture.Presentation.MinimalApi.csproj" />
+    <ProjectReference Include="..\Bodde.Timesheet.Domain\Bodde.Timesheet.Domain.csproj" />
+    <ProjectReference Include="..\Bodde.Timesheet.Application\Bodde.Timesheet.Application.csproj" />
   </ItemGroup>
 
 </Project>
