@@ -1,6 +1,6 @@
-@Bodde.Timesheet.Api_HostAddress = http://localhost:5051
+@host = http://localhost:5051
 
-GET {{Bodde.Timesheet.Api_HostAddress}}/weatherforecast/
+GET {{host}}/weatherforecast/
 Accept: application/json
 
 ###
