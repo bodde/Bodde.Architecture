@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Bodde.Architecture.Domain\Bodde.Architecture.Domain.csproj" />
+  </ItemGroup>
+  
 </Project>
