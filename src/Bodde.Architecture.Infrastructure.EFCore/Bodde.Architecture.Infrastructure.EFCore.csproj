@@ -9,5 +9,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Bodde.Architecture.Domain\Bodde.Architecture.Domain.csproj" />
   </ItemGroup>
+  
+  <ItemGroup>
+    <PackageReference Include="Bodde.Query.OData" Version="2.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+  </ItemGroup>
 
 </Project>
