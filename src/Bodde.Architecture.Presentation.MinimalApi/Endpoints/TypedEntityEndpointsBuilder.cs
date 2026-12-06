@@ -19,13 +19,13 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
 #pragma warning disable RDG011 // Type parameters not supported
         routeBuilder
                 .MapGet("/", (
-                    [AsParameters]ODataCriteria queryCriteriaParameters, 
+                    [AsParameters]QueryCriteria queryCriteriaParameters, 
                     [FromServices]IGetManyService<TEntity, TKey, TResultDto> getManyService
                     ) => HandleGetMany(getManyService, queryCriteriaParameters))
 #pragma warning restore RDG011 // Type parameters not supported
                 .WithName(endpointName)
                 .WithTags(typeof(TEntity).Name.Pluralize())
-                .Produces<ODataResult<TResultDto>>(StatusCodes.Status200OK)
+                .Produces<QueryResult<TResultDto>>(StatusCodes.Status200OK)
                 .Produces<ProblemDetails>(StatusCodes.Status400BadRequest);
 
         return this;
@@ -56,7 +56,7 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
 
         private async Task<IResult> HandleGetMany<TDto>(
             IGetManyService<TEntity, TKey, TDto> getManyService,
-            ODataCriteria queryCriteriaParameters
+            QueryCriteria queryCriteriaParameters
             )
         {
             var result = await getManyService.ExecuteAsync(queryCriteriaParameters);

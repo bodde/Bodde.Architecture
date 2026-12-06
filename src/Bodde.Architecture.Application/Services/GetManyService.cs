@@ -4,15 +4,15 @@ using Bodde.Architecture.Domain.Services;
 
 namespace Bodde.Architecture.Application.Services;
 
-internal class GetManyService<TEntity, TKey, TDto>()
+internal class GetManyService<TEntity, TKey, TDto>(IRepositoryService<TEntity, TKey> repositoryService)
     : IGetManyService<TEntity, TKey, TDto>
     where TEntity : class, IEntity<TKey>
     where TKey : notnull, IEquatable<TKey>
 {
-    public Task<ODataResult<TDto>> ExecuteAsync(ODataCriteria? request)
+    public async Task<QueryResult<TDto>> ExecuteAsync(QueryCriteria? queryCriteria, CancellationToken ct = default)
     {
-        // TODO: Implement the logic to retrieve many entities based on the provided OData criteria and map them to DTOs.
+        var result = await repositoryService.GetManyAsync<TDto>(queryCriteria, ct);
 
-        return Task.FromResult(new ODataResult<TDto>([], 0)); // Replace with actual mapping logic and count
+        return result;
     }
 }

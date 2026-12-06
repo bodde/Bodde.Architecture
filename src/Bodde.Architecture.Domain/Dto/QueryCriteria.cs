@@ -1,6 +1,6 @@
 namespace Bodde.Architecture.Domain.Dto;
 
-public record ODataCriteria(
+public record QueryCriteria(
     string? Filter = null, 
     string? OrderBy = null, 
     int? Skip = null,
