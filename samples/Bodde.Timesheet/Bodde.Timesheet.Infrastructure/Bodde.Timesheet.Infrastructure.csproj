@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Bodde.Architecture.Infrastructure.EFCore\Bodde.Architecture.Infrastructure.EFCore.csproj" />
+    <ProjectReference Include="..\Bodde.Timesheet.Domain\Bodde.Timesheet.Domain.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
