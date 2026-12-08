@@ -12,5 +12,6 @@
     <Project Path="src/Bodde.Architecture.Domain/Bodde.Architecture.Domain.csproj" />
     <Project Path="src/Bodde.Architecture.Infrastructure.EFCore/Bodde.Architecture.Infrastructure.EFCore.csproj" />
     <Project Path="src/Bodde.Architecture.Presentation.MinimalApi/Bodde.Architecture.Presentation.MinimalApi.csproj" />
+    <Project Path="src/Bodde.Architecture.Services.Mapster/Bodde.Architecture.Services.Mapster.csproj" />
   </Folder>
 </Solution>
