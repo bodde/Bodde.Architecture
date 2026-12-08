@@ -8,7 +8,7 @@ var postgres = builder
     .WithPgWeb();
 
 var timesheetDb = postgres
-    .AddDatabase("timesheet", "Timesheet");
+    .AddDatabase("timesheetDb", "Timesheet");
 
 var api = builder
     .AddDotnetProject("apiservice", "../Bodde.Timesheet.Api/Bodde.Timesheet.Api.csproj")
