@@ -1,5 +1,6 @@
 using Bodde.Architecture.Domain.Dto;
 using Bodde.Architecture.Domain.Entities;
+using Bodde.Architecture.Domain.Exceptions;
 using Bodde.Architecture.Domain.Services;
 using Bodde.Architecture.Infrastructure.EFCore.Extensions;
 using Bodde.Query.OData;
@@ -51,4 +52,46 @@ public abstract class RepositoryService<TRepository, TEntity, TKey>(
 
         return new QueryResult<TProjected>(items, totalCount);
     }
+
+        public virtual Task<TEntity?> GetOrDefaultAsync(
+        TKey key, 
+        bool trackEntity = true,
+        CancellationToken ct = default
+        )
+    {
+        var query = trackEntity 
+            ? DbSet.FindAsync(key, ct).AsTask() 
+            : DbSet.AsNoTracking().SingleOrDefaultAsync(e => e.Id.Equals(key), ct);
+
+        return query;
+    }
+
+     public virtual async Task<TEntity> GetOrThrowAsync(
+        TKey key, 
+        bool trackEntity = true,
+        CancellationToken ct = default
+        )
+    {
+        var entity = await GetOrDefaultAsync(key, trackEntity, ct) 
+            ?? throw new NotFoundException<TEntity, TKey>(key);
+
+        return entity;
+    }
+
+    public virtual Task<TProjected?> GetOrDefaultAsync<TProjected>(TKey key, CancellationToken ct = default)
+    {
+        var query = DbSet.AsNoTracking().Where(e => e.Id.Equals(key));
+        var projectedQuery = toolkit.MapperService.Project<TProjected>(query);
+
+        return projectedQuery.SingleOrDefaultAsync(ct);
+    }
+
+    public virtual async Task<TProjected> GetOrThrowAsync<TProjected>(TKey key, CancellationToken ct = default)
+    {
+        var dto = await GetOrDefaultAsync<TProjected>(key, ct) 
+            ?? throw new NotFoundException<TEntity, TKey>(key);
+            
+        return dto;
+    }
+
 }

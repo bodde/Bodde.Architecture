@@ -9,4 +9,10 @@ public interface IRepositoryService<TEntity, TKey>
 {
     Task<TEntity[]> GetManyAsync(QueryCriteria? criteria = null, bool trackEntities = true, CancellationToken ct = default);
     Task<QueryResult<TProjected>> GetManyAsync<TProjected>(QueryCriteria? criteria = null, CancellationToken ct = default);
+    
+    Task<TEntity?> GetOrDefaultAsync(TKey key, bool trackEntity = true, CancellationToken ct = default);
+    Task<TEntity> GetOrThrowAsync(TKey key, bool trackEntity = true, CancellationToken ct = default);
+
+    Task<TProjected?> GetOrDefaultAsync<TProjected>(TKey key, CancellationToken ct = default);
+    Task<TProjected> GetOrThrowAsync<TProjected>(TKey key, CancellationToken ct = default);
 }

@@ -8,3 +8,10 @@ public record ListItem: IResourceDto<long>
 
     public required string Name { get; set; }
 }
+
+public record Detail: IResourceDto<long>
+{
+    public long Id { get; set; }
+
+    public required string Name { get; set; }
+}

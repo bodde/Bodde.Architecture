@@ -12,6 +12,7 @@ public static class ServiceCollectionExtensions
         public T AddArchitectureServices()
         {
             services.AddScoped(typeof(IGetManyService<,,>), typeof(GetManyService<,,>));
+            services.AddScoped(typeof(IGetService<,,>), typeof(GetService<,,>));
 
             return services;
         }
