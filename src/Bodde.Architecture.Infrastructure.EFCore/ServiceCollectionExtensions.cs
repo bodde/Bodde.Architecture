@@ -10,7 +10,7 @@ public static class ServiceCollectionExtensions
     {
         public T AddArchitectureServices()
         {
-            services.AddScoped(typeof(RepositoryToolkit<,,>));
+            services.AddScoped(typeof(RepositoryToolkit<,>));
 
             return services;
         }

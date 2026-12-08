@@ -5,18 +5,20 @@ using Bodde.Architecture.Domain.Services;
 using Bodde.Architecture.Infrastructure.EFCore.Extensions;
 using Bodde.Query.OData;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Bodde.Architecture.Infrastructure.EFCore.Services;
 
-public abstract class RepositoryService<TRepository, TEntity, TKey>(
+public abstract class RepositoryService<TEntity, TKey>(
     DbContext dbContext, 
-    RepositoryToolkit<TRepository, TEntity, TKey> toolkit
+    RepositoryToolkit<TEntity, TKey> toolkit
     )
     : IRepositoryService<TEntity, TKey>
-    where TRepository : IRepositoryService<TEntity, TKey>
     where TEntity : class, IEntity<TKey>
     where TKey : notnull, IEquatable<TKey>
 {
+    protected ILogger<RepositoryService<TEntity, TKey>> logger = toolkit.LoggerFactory.CreateLogger<RepositoryService<TEntity, TKey>>();    
+    
     protected DbSet<TEntity> DbSet => dbContext.Set<TEntity>();
 
     public  async Task<TEntity[]> GetManyAsync(QueryCriteria? criteria = null, bool trackEntities = true, CancellationToken ct = default)

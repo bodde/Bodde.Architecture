@@ -5,7 +5,7 @@ namespace Bodde.Timesheet.Infrastructure.Customers;
 
 internal class CustomerRepositoryService(
     TimesheetDbContext dbContext, 
-    RepositoryToolkit<CustomerRepositoryService, Customer, long> toolkit
-    ) : RepositoryService<CustomerRepositoryService, Customer, long>(dbContext, toolkit)
+    RepositoryToolkit<Customer, long> toolkit
+    ) : RepositoryService<Customer, long>(dbContext, toolkit)
 {
 }
