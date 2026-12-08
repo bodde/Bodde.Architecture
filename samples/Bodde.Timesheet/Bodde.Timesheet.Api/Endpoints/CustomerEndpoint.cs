@@ -1,6 +1,7 @@
 
 using Bodde.Architecture.Presentation.MinimalApi.Endpoints;
 using Bodde.Timesheet.Application.Customers;
+using Bodde.Timesheet.Domain.Entities;
 
 namespace Bodde.Timesheet.Api.Endpoints;
 
