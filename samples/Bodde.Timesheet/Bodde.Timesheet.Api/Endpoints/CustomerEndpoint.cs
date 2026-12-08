@@ -14,10 +14,6 @@ public static class CustomerEndpoints
             routeBuilder.MapEntityEndpoints(cfg => cfg
                 .ForEntity<Customer, long>()                
                 .AddGetMany<ListItem>()
-                .AddGet<Detail>()
-                .AddPost<CreateRequest, CreateResponse>()
-                .AddPut<UpdateRequest, UpdateResponse>()
-                .AddDelete()
                 );
 
             return routeBuilder;
