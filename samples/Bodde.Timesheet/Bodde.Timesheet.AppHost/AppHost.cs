@@ -3,14 +3,24 @@ using Scalar.Aspire;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
+var postgres = builder
+    .AddPostgres("postgres")
+    .WithPgWeb();
+
+var timesheetDb = postgres
+    .AddDatabase("timesheet", "Timesheet");
+
 var api = builder
-    .AddDotnetProject("apiservice", "../Bodde.Timesheet.Api/Bodde.Timesheet.Api.csproj");
+    .AddDotnetProject("apiservice", "../Bodde.Timesheet.Api/Bodde.Timesheet.Api.csproj")
+    .WithReference(timesheetDb);
 
 var scalar = builder.AddScalarApiReference()
     .WithApiReference(api);
 
-    
 #pragma warning disable ASPIRERESOURCETRAITS001
+
+postgres.WithTags("database");
+timesheetDb.WithTags("database");
 
 api.WithTags("api");
 scalar.WithTags("api");
