@@ -3,8 +3,6 @@ using Bodde.Architecture.Domain.Entities;
 using Bodde.Architecture.Domain.Services;
 using Microsoft.Extensions.Logging;
 
-
-
 namespace Bodde.Architecture.Application.Services;
 
 internal class GetManyService<TEntity, TKey, TDto>(
@@ -17,6 +15,12 @@ internal class GetManyService<TEntity, TKey, TDto>(
 {
     public async Task<QueryResult<TDto>> ExecuteAsync(QueryCriteria? queryCriteria, CancellationToken ct = default)
     {
+        logger.LogTrace(
+            "Executing GetManyService for entity {EntityType} with criteria {@QueryCriteria}"
+            , typeof(TEntity).Name
+            , queryCriteria
+            );
+
         var result = await repositoryService.GetManyAsync<TDto>(queryCriteria, ct);
 
         return result;
