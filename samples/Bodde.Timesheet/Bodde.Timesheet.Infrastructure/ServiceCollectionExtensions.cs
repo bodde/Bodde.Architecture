@@ -1,7 +1,7 @@
 using Bodde.Architecture.Domain.Services;
 using Bodde.Architecture.Infrastructure.EFCore;
 using Bodde.Timesheet.Domain.Entities;
-using Bodde.Timesheet.Infrastructure.Services;
+using Bodde.Timesheet.Infrastructure.Customers;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bodde.Timesheet.Infrastructure;
