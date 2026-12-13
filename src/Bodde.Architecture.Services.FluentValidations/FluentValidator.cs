@@ -1,4 +1,3 @@
-using System;
 using Bodde.Architecture.Domain.Models;
 using FluentValidation;
 

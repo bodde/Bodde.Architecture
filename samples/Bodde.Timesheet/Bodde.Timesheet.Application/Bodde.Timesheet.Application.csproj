@@ -8,10 +8,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Bodde.Architecture.Application\Bodde.Architecture.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Bodde.Architecture.Services.Mapster\Bodde.Architecture.Services.Mapster.csproj" />
+    <ProjectReference Include="..\..\..\src\Bodde.Architecture.Services.FluentValidations\Bodde.Architecture.Services.FluentValidations.csproj" />
   </ItemGroup>
 
   <ItemGroup>    
-    <PackageReference Include="FluentValidation" Version="8.3.0" />    
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
   </ItemGroup>
 </Project>

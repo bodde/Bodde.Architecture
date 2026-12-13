@@ -1,4 +1,3 @@
-using Bodde.Architecture.Services.Mapster;
 using Bodde.Timesheet.Api.Endpoints;
 using Bodde.Timesheet.Application;
 using Bodde.Timesheet.Infrastructure;
@@ -17,7 +16,6 @@ app.Run();
 
 static void AddServices(IServiceCollection services)
 {
-    services.AddMapsterServices();
     services.AddInfrastructureServices();
     services.AddApplicationServices();
 

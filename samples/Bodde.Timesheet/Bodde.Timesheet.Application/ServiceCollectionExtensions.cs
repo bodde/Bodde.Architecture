@@ -1,4 +1,5 @@
 using Bodde.Architecture.Application;
+using Bodde.Architecture.Services.Mapster;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bodde.Timesheet.Application;
@@ -10,6 +11,7 @@ public static class ServiceCollectionExtensions
         public T AddApplicationServices()
         {
             services.AddArchitectureServices();
+            services.AddMapsterServices();
 
             services.AddValidators(cfg => cfg
                 .Add<Customers.Validator>()
