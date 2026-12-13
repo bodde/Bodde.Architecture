@@ -4,7 +4,8 @@ using Bodde.Timesheet.Application;
 using Bodde.Timesheet.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
-AddBoundaries(builder);
+
+builder.AddInfrastructureBoundaries();
 AddServices(builder.Services);
 
 var app = builder.Build();
@@ -13,15 +14,8 @@ ConfigureApiEndpoints(app);
 
 await InitializeDatabaseAsync(app);
 
-
-
 app.Run();
 
-
-static void AddBoundaries(WebApplicationBuilder builder)
-{
-    builder.AddNpgsqlDbContext<TimesheetDbContext>("timesheetDb");
-}
 
 static void AddServices(IServiceCollection services)
 {
@@ -30,7 +24,6 @@ static void AddServices(IServiceCollection services)
     services.AddApplicationServices();
 
     services.AddProblemDetails();
-
     services.AddOpenApi();  // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 }
 
