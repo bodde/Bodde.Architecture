@@ -11,6 +11,10 @@ public static class ServiceCollectionExtensions
         {
             services.AddArchitectureServices();
 
+            services.AddValidators(cfg => cfg
+                .Add<Customers.Validator>()
+                );
+
             return services;
         }
     }

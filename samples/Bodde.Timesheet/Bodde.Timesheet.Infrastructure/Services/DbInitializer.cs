@@ -4,19 +4,20 @@ using Microsoft.Extensions.Hosting;
 
 namespace Bodde.Timesheet.Infrastructure.Services;
 
-// temporary code to ensure the database is created and initialized when running the application in development mode
-// migration scripts should be used to create the database in production environments
-internal class DbResetService : IHostedService
+internal class DbInitializer : IHostedService
 {
     private readonly IServiceProvider serviceProvider;
 
-    public DbResetService(IServiceProvider serviceProvider)
+    public DbInitializer(IServiceProvider serviceProvider)
     {
         this.serviceProvider = serviceProvider;
     }
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {   
+        // temporary code to ensure the database is created and initialized when running the application in development mode
+        // migration scripts should be used to create the database in production environments
+
         using var scope = serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<TimesheetDbContext>();
         

@@ -14,12 +14,44 @@ public static class ServiceCollectionExtensions
             services.AddScoped(typeof(IGetManyService<,,>), typeof(GetManyService<,,>));
             services.AddScoped(typeof(IGetService<,,>), typeof(GetService<,,>));
 
-
             services.AddScoped(typeof(IPostValidationEngine<>), typeof(PostValidationEngine<>));
             services.AddScoped(typeof(IPostRuleEngine<,>), typeof(PostRuleEngine<,>));
             services.AddScoped(typeof(IPostService<,,,>), typeof(PostService<,,,>));
 
             return services;
+        }
+
+        public T AddValidators(Action<ValidatorBuilder> addValidators)
+        {
+            var validatorBuilderInstance = new ValidatorBuilder(services);
+            addValidators(validatorBuilderInstance);
+
+            return services;
+        }
+    }
+
+    public class ValidatorBuilder
+    {
+        private IServiceCollection services;
+
+        public ValidatorBuilder(IServiceCollection services)
+        {
+            this.services = services;
+        }
+
+        public ValidatorBuilder Add<TValidator>()
+            where TValidator : class, IValidator
+        {
+            var validatorType = typeof(TValidator);
+
+            var validatorInterfaces = validatorType
+                .GetInterfaces()
+                .Where(i => i.IsGenericType && i.IsAssignableTo(typeof(IValidator)))
+                .ToList();
+           
+            validatorInterfaces.ForEach(i => services.AddScoped(i, validatorType));
+
+            return this;
         }
     }
 }

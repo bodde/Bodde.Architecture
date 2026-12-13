@@ -16,7 +16,9 @@ public static class ServiceCollectionExtensions
             applicationBuilder.AddNpgsqlDbContext<TimesheetDbContext>(Constants.BoundaryNames.TimesheetDb);
             if(applicationBuilder.Environment.IsDevelopment())
             {
-                applicationBuilder.Services.AddHostedService<DbResetService>();
+                // temporary code to ensure the database is created and initialized when running the application in development mode
+                // migration scripts should be used to create the database in production environments
+                applicationBuilder.Services.AddHostedService<DbInitializer>();
             }
 
             return applicationBuilder;
