@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bodde.Timesheet.Infrastructure;
 
-public class TimesheetDbContext : DbContext
+internal class TimesheetDbContext : DbContext
 {
     public TimesheetDbContext(DbContextOptions<TimesheetDbContext> options)
         : base(options)

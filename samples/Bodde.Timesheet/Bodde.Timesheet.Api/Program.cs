@@ -12,8 +12,6 @@ var app = builder.Build();
 ConfigurePipeline(app);
 ConfigureApiEndpoints(app);
 
-await InitializeDatabaseAsync(app);
-
 app.Run();
 
 
@@ -40,16 +38,4 @@ static void ConfigureApiEndpoints(WebApplication app)
 {
     var api = app.MapGroup("/api");
     api.MapCustomerApi();
-}
-
-static async Task InitializeDatabaseAsync(WebApplication app)
-{
-    // temporary code to ensure the database is created when running the application in development mode
-    // migration scripts should be used to create the database in production environments
-    if (app.Environment.IsDevelopment())
-    {
-        await using var scope = app.Services.CreateAsyncScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<TimesheetDbContext>();
-        await dbContext.Database.EnsureCreatedAsync();
-    }
 }

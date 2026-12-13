@@ -5,7 +5,6 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var postgres = builder
     .AddPostgres("postgres")
-    .WithDataVolume(isReadOnly: false)
     .WithPgWeb();
 
 var timesheetDb = postgres
