@@ -5,14 +5,12 @@ using Bodde.Architecture.Domain.Services;
 using Bodde.Architecture.Infrastructure.EFCore.Extensions;
 using Bodde.Query.OData;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace Bodde.Architecture.Infrastructure.EFCore.Services;
 
 public class RepositoryService<TEntity, TKey>(
     DbContext dbContext, 
-    IMapperService mapper,
-    ILogger<RepositoryService<TEntity, TKey>> logger
+    IMapperService mapper
     )
     : IRepositoryService<TEntity, TKey>
     where TEntity : class, IEntity<TKey>
@@ -54,7 +52,7 @@ public class RepositoryService<TEntity, TKey>(
         return new QueryResult<TProjected>(items, totalCount);
     }
 
-        public virtual Task<TEntity?> GetOrDefaultAsync(
+    public virtual Task<TEntity?> GetOrDefaultAsync(
         TKey key, 
         bool trackEntity = true,
         CancellationToken ct = default
@@ -73,7 +71,7 @@ public class RepositoryService<TEntity, TKey>(
         CancellationToken ct = default
         )
     {
-        var entity = await GetOrDefaultAsync(key, trackEntity, ct) 
+        var entity = await GetOrDefaultAsync(key, trackEntity, ct).ConfigureAwait(false) 
             ?? throw new NotFoundException<TEntity, TKey>(key);
 
         return entity;
@@ -89,10 +87,18 @@ public class RepositoryService<TEntity, TKey>(
 
     public virtual async Task<TProjected> GetOrThrowAsync<TProjected>(TKey key, CancellationToken ct = default)
     {
-        var dto = await GetOrDefaultAsync<TProjected>(key, ct) 
+        var dto = await GetOrDefaultAsync<TProjected>(key, ct).ConfigureAwait(false) 
             ?? throw new NotFoundException<TEntity, TKey>(key);
             
         return dto;
     }
 
+    public virtual async Task<TEntity> AddAsync(TEntity entity, CancellationToken ct = default)
+    {       
+        DbSet.Add(entity);
+
+        await dbContext.SaveChangesAsync(ct).ConfigureAwait(false);
+
+        return entity;
+    }
 }

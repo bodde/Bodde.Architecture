@@ -15,3 +15,11 @@ public record Detail: IResourceDto<long>
 
     public required string Name { get; set; }
 }
+
+public abstract record UpsertRequest
+{
+    public string? Name { get; set; }
+}
+
+public record CreateRequest : UpsertRequest {}
+public record CreateResponse : Detail {}

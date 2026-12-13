@@ -14,6 +14,11 @@ public static class ServiceCollectionExtensions
             services.AddScoped(typeof(IGetManyService<,,>), typeof(GetManyService<,,>));
             services.AddScoped(typeof(IGetService<,,>), typeof(GetService<,,>));
 
+
+            services.AddScoped(typeof(IPostValidationEngine<>), typeof(PostValidationEngine<>));
+            services.AddScoped(typeof(IPostRuleEngine<,>), typeof(PostRuleEngine<,>));
+            services.AddScoped(typeof(IPostService<,,,>), typeof(PostService<,,,>));
+
             return services;
         }
     }

@@ -52,7 +52,17 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
     public TypedEntityEndpointsBuilder<TEntity, TKey> AddPost<TRequestDto, TResultDto>(string? operationName = null)
         where TResultDto : IResourceDto<TKey>
     {
-        throw new NotImplementedException();
+            var endpointUrl = PostEndpointUrl(operationName);
+            var endpointName = PostEndpointName(operationName);
+            routeBuilder
+                .MapPost(endpointUrl, CreateHandlePost<TRequestDto, TResultDto>(operationName))
+                .WithName(endpointName)
+                .WithTags(typeof(TEntity).Name.Pluralize())
+                .Produces<TResultDto>(StatusCodes.Status201Created)
+                .Produces(StatusCodes.Status400BadRequest)
+                ;
+
+            return this;
     }
 
     public TypedEntityEndpointsBuilder<TEntity, TKey> AddPut<TRequestDto, TResultDto>(string? operationName = null)
@@ -69,6 +79,10 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
 
     private string GetManyEndpointName() => $"GetMany{typeof(TEntity).Name.Pluralize()}";
     private string GetEndpointName() => $"Get{typeof(TEntity).Name}";
+
+    private string PostEndpointUrl(string? operationName) => $"/{operationName?.Hyphenize()}";
+    private string PostEndpointName(string? operationName) => $"Post{operationName?.Dehyphenize()?.Capitalize()}{typeof(TEntity).Name}";
+
 
     private async Task<IResult> HandleGetMany<TDto>(
         IGetManyService<TEntity, TKey, TDto> getManyService,
@@ -102,6 +116,30 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
             return HandleError(logger, ex);
         }
     }
+
+    private Delegate CreateHandlePost<TRequestDto, TResultDto>(string? operationName = null)
+    where TResultDto : IResourceDto<TKey>
+    {
+        return async (
+            TRequestDto request,
+            IPostService<TEntity, TKey, TRequestDto, TResultDto> postService,
+            ILoggerFactory loggerFactory
+            ) =>
+        {
+            var logger = loggerFactory.CreateLogger(PostEndpointName(operationName));
+
+            try
+            {
+                var result = await postService.ExecuteAsync(request);
+                return Results.CreatedAtRoute<TResultDto>(GetEndpointName(), new { id = result.Id }, result);
+            }
+            catch (ValidationException ex)
+            {
+                return HandleError(logger, ex);
+            }
+        };
+    }
+
 
 
     private static IResult HandleError(ILogger logger, ValidationException ex)

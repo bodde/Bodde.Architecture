@@ -15,6 +15,7 @@ public static class CustomerEndpoints
                 .ForEntity<Customer, long>()                
                 .AddGetMany<ListItem>()
                 .AddGet<Detail>()
+                .AddPost<CreateRequest, CreateResponse>()
                 );
 
             return routeBuilder;

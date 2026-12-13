@@ -1,7 +1,6 @@
 using Bodde.Timesheet.Domain.Entities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.EntityFrameworkCore;
 
 namespace Bodde.Timesheet.Infrastructure.Services;
 
