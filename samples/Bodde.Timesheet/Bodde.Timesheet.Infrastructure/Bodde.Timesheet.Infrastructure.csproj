@@ -1,6 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="17.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\..\src\Bodde.Architecture.Infrastructure.EFCore\Bodde.Architecture.Infrastructure.EFCore.csproj" />
     <ProjectReference Include="..\Bodde.Timesheet.Domain\Bodde.Timesheet.Domain.csproj" />
   </ItemGroup>

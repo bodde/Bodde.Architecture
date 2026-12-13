@@ -9,16 +9,15 @@ using Microsoft.Extensions.Logging;
 
 namespace Bodde.Architecture.Infrastructure.EFCore.Services;
 
-public abstract class RepositoryService<TEntity, TKey>(
+public class RepositoryService<TEntity, TKey>(
     DbContext dbContext, 
-    RepositoryToolkit<TEntity, TKey> toolkit
+    IMapperService mapper,
+    ILogger<RepositoryService<TEntity, TKey>> logger
     )
     : IRepositoryService<TEntity, TKey>
     where TEntity : class, IEntity<TKey>
     where TKey : notnull, IEquatable<TKey>
-{
-    protected ILogger<RepositoryService<TEntity, TKey>> logger = toolkit.LoggerFactory.CreateLogger<RepositoryService<TEntity, TKey>>();    
-    
+{    
     protected DbSet<TEntity> DbSet => dbContext.Set<TEntity>();
 
     public  async Task<TEntity[]> GetManyAsync(QueryCriteria? criteria = null, bool trackEntities = true, CancellationToken ct = default)
@@ -38,7 +37,7 @@ public abstract class RepositoryService<TEntity, TKey>(
             ? DbSet.AsNoTracking().OrderBy(e => e.Id)
             : DbSet.AsNoTracking();
 
-        var projectedQuery = toolkit.MapperService.Project<TProjected>(query);
+        var projectedQuery = mapper.Project<TProjected>(query);
 
         var odataCriteria = criteria?.ToODataCriteria();
         
@@ -83,7 +82,7 @@ public abstract class RepositoryService<TEntity, TKey>(
     public virtual Task<TProjected?> GetOrDefaultAsync<TProjected>(TKey key, CancellationToken ct = default)
     {
         var query = DbSet.AsNoTracking().Where(e => e.Id.Equals(key));
-        var projectedQuery = toolkit.MapperService.Project<TProjected>(query);
+        var projectedQuery = mapper.Project<TProjected>(query);
 
         return projectedQuery.SingleOrDefaultAsync(ct);
     }

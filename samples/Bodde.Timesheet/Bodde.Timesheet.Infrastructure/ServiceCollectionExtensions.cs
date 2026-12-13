@@ -1,8 +1,7 @@
-using Bodde.Architecture.Domain.Services;
 using Bodde.Architecture.Infrastructure.EFCore;
-using Bodde.Timesheet.Domain.Entities;
-using Bodde.Timesheet.Infrastructure.Customers;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Bodde.Timesheet.Infrastructure;
 
@@ -13,10 +12,19 @@ public static class ServiceCollectionExtensions
         public T AddInfrastructureServices()
         {
             services.AddArchitectureServices();
-
-            services.AddScoped<IRepositoryService<Customer, long>, CustomerRepositoryService>();
+            services.AddScoped<DbContext, TimesheetDbContext>();
 
             return services;
+        }
+    }
+
+    extension<T>(T applicationBuilder) where T : IHostApplicationBuilder
+    {
+        public T AddInfrastructureBoundaries()
+        {        
+            applicationBuilder.AddNpgsqlDbContext<TimesheetDbContext>("timesheetDb");
+
+            return applicationBuilder;
         }
     }
 }
