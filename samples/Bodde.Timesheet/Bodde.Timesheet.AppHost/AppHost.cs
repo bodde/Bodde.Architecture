@@ -1,3 +1,4 @@
+using Bodde.Timesheet.Domain;
 using Scalar.Aspire;
 
 
@@ -8,7 +9,7 @@ var postgres = builder
     .WithPgWeb();
 
 var timesheetDb = postgres
-    .AddDatabase("timesheetDb", "Timesheet");
+    .AddDatabase(Constants.BoundaryNames.TimesheetDb, "Timesheet");
 
 var api = builder
     .AddDotnetProject("apiservice", "../Bodde.Timesheet.Api/Bodde.Timesheet.Api.csproj")

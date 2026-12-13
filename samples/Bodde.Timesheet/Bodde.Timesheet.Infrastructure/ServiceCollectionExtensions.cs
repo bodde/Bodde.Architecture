@@ -1,4 +1,5 @@
 using Bodde.Architecture.Infrastructure.EFCore;
+using Bodde.Timesheet.Domain;
 using Bodde.Timesheet.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +13,7 @@ public static class ServiceCollectionExtensions
     {
         public T AddInfrastructureBoundaries()
         {        
-            applicationBuilder.AddNpgsqlDbContext<TimesheetDbContext>("timesheetDb");
+            applicationBuilder.AddNpgsqlDbContext<TimesheetDbContext>(Constants.BoundaryNames.TimesheetDb);
             if(applicationBuilder.Environment.IsDevelopment())
             {
                 applicationBuilder.Services.AddHostedService<DbResetService>();

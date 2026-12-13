@@ -9,13 +9,13 @@ public static class CustomerEndpoints
 {
     extension(IEndpointRouteBuilder routeBuilder)
     {
-        public IEndpointRouteBuilder MapCustomerApi()
+        public IEndpointRouteBuilder MapCustomers()
         {
             routeBuilder.MapEntityEndpoints(cfg => cfg
                 .ForEntity<Customer, long>()                
-                .AddGetMany<ListItem>()
-                .AddGet<Detail>()
-                .AddPost<CreateRequest, CreateResponse>()
+                .AddGetMany<Resource>()
+                .AddGet<Resource>()
+                .AddPost<Create, Resource>()
                 );
 
             return routeBuilder;

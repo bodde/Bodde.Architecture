@@ -37,5 +37,5 @@ static void ConfigurePipeline(WebApplication app)
 static void ConfigureApiEndpoints(WebApplication app)
 {
     var api = app.MapGroup("/api");
-    api.MapCustomerApi();
+    api.MapCustomers();
 }
