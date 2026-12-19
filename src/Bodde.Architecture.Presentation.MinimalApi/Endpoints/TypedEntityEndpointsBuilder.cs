@@ -23,10 +23,7 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
         var endpointUrl = GetManyEndpointUrl();
         var endpointName = GetManyEndpointName();
         routeBuilder
-            .MapGet(endpointUrl, (
-                [AsParameters] QueryCriteria queryCriteriaParameters,
-                [FromServices] IGetManyService<TEntity, TKey, TResultDto> getManyService
-                ) => HandleGetMany(getManyService, queryCriteriaParameters))
+            .MapGet(endpointUrl, CreateHandleGetMany<TResultDto>())
             .WithName(endpointName)
             .WithTags(typeof(TEntity).Name.Pluralize())
             .Produces<QueryResult<TResultDto>>(StatusCodes.Status200OK)
@@ -41,7 +38,7 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
         var endpointName = GetEndpointName();
 
         routeBuilder
-            .MapGet("/{id}", HandleGet<TResultDto>)
+            .MapGet(endpointUrl, CreateHandleGet<TResultDto>())
             .WithName(endpointName)
             .WithTags(typeof(TEntity).Name.Pluralize())
             .Produces<TResultDto>(StatusCodes.Status200OK)
@@ -85,7 +82,18 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
 
     public TypedEntityEndpointsBuilder<TEntity, TKey> AddDelete()
     {
-        return this;
+            var endpoint = DeleteEndpointUrl();
+            var deleteEndpointName = DeleteEndpointName();
+            routeBuilder
+                .MapDelete(endpoint, CreateHandleDelete())
+                .WithName(deleteEndpointName)
+                .WithTags(typeof(TEntity).Name.Pluralize())
+                .Produces(StatusCodes.Status204NoContent)
+                .Produces(StatusCodes.Status404NotFound)
+                .Produces(StatusCodes.Status400BadRequest)
+                ;
+
+            return this;
     }
 
 #pragma warning restore RDG011 // Type parameters not supported
@@ -102,27 +110,32 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
     private string PutEndpointUrl(string? operationName) => $"/{{id}}/{operationName?.Hyphenize()}";
     private string PutEndpointName(string? operationName) => $"Put{operationName?.Dehyphenize()?.Capitalize()}{typeof(TEntity).Name}";
 
-    private async Task<IResult> HandleGetMany<TDto>(
-        IGetManyService<TEntity, TKey, TDto> getManyService,
-        QueryCriteria queryCriteriaParameters
-        )
-    {
-        var result = await getManyService.ExecuteAsync(queryCriteriaParameters);
-        return Results.Ok(result);
-    }
+    private string DeleteEndpointUrl() => "/{id}";
+    private string DeleteEndpointName() => $"Delete{typeof(TEntity).Name}";
 
-    private async Task<IResult> HandleGet<TDto>(
-        string id,
-        [FromServices] IGetService<TEntity, TKey, TDto> getService,
-        [FromServices] ILoggerFactory loggerFactory
-        )
+    private Delegate CreateHandleGetMany<TDto>() => async (
+        [AsParameters] QueryCriteria queryCriteriaParameters,
+        IGetManyService<TEntity, TKey, TDto> getManyService,
+        CancellationToken ct
+    ) =>
     {
+        var result = await getManyService.ExecuteAsync(queryCriteriaParameters, ct);
+        return Results.Ok(result);
+    };
+
+    private Delegate CreateHandleGet<TDto>() => async (
+        string id,
+        IGetService<TEntity, TKey, TDto> getService,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct
+    ) =>
+    {        
         var logger = loggerFactory.CreateLogger(GetEndpointName());
         try
         {
             var key = ConvertToKeyTypeOrThrow(id);
 
-            var result = await getService.ExecuteAsync(key);
+            var result = await getService.ExecuteAsync(key, ct);
             return Results.Ok(result);
         }
         catch (NotFoundException<TEntity, TKey> ex)
@@ -133,64 +146,83 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
         {
             return HandleError(logger, ex);
         }
-    }
+    };
 
-    private Delegate CreateHandlePost<TRequestDto, TResultDto>(string? operationName = null)
-    where TResultDto : IResourceDto<TKey>
+    private Delegate CreateHandlePost<TRequestDto, TResultDto>(string? operationName = null) where TResultDto : IResourceDto<TKey> => async (
+        TRequestDto request,
+        IPostService<TEntity, TKey, TRequestDto, TResultDto> postService,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct
+     ) =>
     {
-        return async (
-            TRequestDto request,
-            IPostService<TEntity, TKey, TRequestDto, TResultDto> postService,
-            ILoggerFactory loggerFactory
-            ) =>
+        var logger = loggerFactory.CreateLogger(PostEndpointName(operationName));
+
+        try
         {
-            var logger = loggerFactory.CreateLogger(PostEndpointName(operationName));
+            var result = await postService.ExecuteAsync(request, ct);
+            return Results.CreatedAtRoute<TResultDto>(GetEndpointName(), new { id = result.Id }, result);
+        }
+        catch (ValidationException ex)
+        {
+            return HandleError(logger, ex);
+        }
+    };
 
-            try
-            {
-                var result = await postService.ExecuteAsync(request);
-                return Results.CreatedAtRoute<TResultDto>(GetEndpointName(), new { id = result.Id }, result);
-            }
-            catch (ValidationException ex)
-            {
-                return HandleError(logger, ex);
-            }
-        };
-    }
-
-    private Delegate CreateHandlePut<TRequestDto, TResultDto>(string? operationName = null)
+    private Delegate CreateHandlePut<TRequestDto, TResultDto>(string? operationName = null) => async (
+        string id,
+        TRequestDto request,
+        IPutService<TEntity, TKey, TRequestDto, TResultDto> putService,
+        ILoggerFactory loggerFactory,
+        CancellationToken ct
+    ) =>
     {
-        return async (
-            string id,
-            TRequestDto request,
-            IPutService<TEntity, TKey, TRequestDto, TResultDto> putService,
-            ILoggerFactory loggerFactory
-            ) =>
+        var logger = loggerFactory.CreateLogger(PutEndpointName(operationName));
+
+        try
         {
-            var logger = loggerFactory.CreateLogger(PutEndpointName(operationName));
+            var key = ConvertToKeyTypeOrThrow(id);
 
-            try
-            {
-                var key = ConvertToKeyTypeOrThrow(id);
+            var putRequest = new PutRequest<TKey, TRequestDto>(key, request);
 
-                var putRequest = new PutRequest<TKey, TRequestDto>(key, request);
+            var result = await putService.ExecuteAsync(putRequest, ct);
 
-                var result = await putService.ExecuteAsync(putRequest);
+            return Results.Ok(result);
+        }
+        catch (NotFoundException<TEntity, TKey> ex)
+        {
+            return HandleError(logger, ex);
+        }
+        catch (ValidationException ex)
+        {
+            return HandleError(logger, ex);
+        }
+    };  
 
-                return Results.Ok(result);
-            }
-            catch (NotFoundException<TEntity, TKey> ex)
-            {
-                return HandleError(logger, ex);
-            }
-            catch (ValidationException ex)
-            {
-                return HandleError(logger, ex);
-            }
-        };       
-    }
+    private Delegate CreateHandleDelete() => async (
+        string id,
+        IDeleteService<TEntity, TKey> deleteService,
+        ILoggerFactory loggerFactory
+    ) =>
+    {
+        var logger = loggerFactory.CreateLogger(DeleteEndpointName());
 
+        try
+        {
+            var key = ConvertToKeyTypeOrThrow(id);
 
+            await deleteService.ExecuteAsync(key);
+
+            return Results.NoContent();
+        }
+        catch (NotFoundException<TEntity, TKey> ex)
+        {
+            return HandleError(logger, ex);
+        }
+        catch (ValidationException ex)
+        {
+            return HandleError(logger, ex);
+        }
+    };
 
     private static IResult HandleError(ILogger logger, ValidationException ex)
     {
