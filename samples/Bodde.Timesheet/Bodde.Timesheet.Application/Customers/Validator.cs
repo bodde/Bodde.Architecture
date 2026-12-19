@@ -6,7 +6,9 @@ using FluentValidation;
 
 namespace Bodde.Timesheet.Application.Customers;
 
-public class Validator : IPostValidator<Create>, IPutValidator<Update, Customer>
+public class Validator : 
+    IPostValidator<Create>, 
+    IPutValidator<Update, Customer>
 {
     public Task<ValidationResult> ValidateAsync(Create requestDto, CancellationToken ct = default)
     {
