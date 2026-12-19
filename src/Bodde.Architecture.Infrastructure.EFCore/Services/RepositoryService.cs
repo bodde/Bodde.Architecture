@@ -3,6 +3,7 @@ using Bodde.Architecture.Domain.Entities;
 using Bodde.Architecture.Domain.Exceptions;
 using Bodde.Architecture.Domain.Services;
 using Bodde.Architecture.Infrastructure.EFCore.Extensions;
+using Bodde.Common.Extensions;
 using Bodde.Query.OData;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,7 +25,12 @@ public class RepositoryService<TEntity, TKey>(
 
         query = criteria != null 
             ? query.Apply(criteria.ToODataCriteria()) 
-            : query.OrderBy(e => e.Id); 
+            : query; 
+
+        if(criteria == null || criteria.OrderBy.IsNullOrEmpty())
+        {
+            query = query.OrderBy(e => e.Id);
+        }
 
         return await query.ToArrayAsync(ct).ConfigureAwait(false);
     }
@@ -34,15 +40,21 @@ public class RepositoryService<TEntity, TKey>(
         var query = criteria is null 
             ? DbSet.AsNoTracking().OrderBy(e => e.Id)
             : DbSet.AsNoTracking();
+        
+        if(criteria == null || criteria.OrderBy.IsNullOrEmpty())
+        {
+            query = query.OrderBy(e => e.Id);
+        }
 
         var projectedQuery = mapper.Project<TProjected>(query);
 
         var odataCriteria = criteria?.ToODataCriteria();
-        
+
         var projectedQueryWithCriteria = odataCriteria != null 
             ? projectedQuery.Apply(odataCriteria) 
             : projectedQuery; 
 
+        
         var items = await projectedQueryWithCriteria.ToArrayAsync(ct).ConfigureAwait(false);
 
         var totalCount =  odataCriteria != null && odataCriteria.HasPaging() 
@@ -107,7 +119,7 @@ public class RepositoryService<TEntity, TKey>(
         DbSet.Update(entity);
 
         await dbContext.SaveChangesAsync(ct).ConfigureAwait(false);
-        
+
         return entity;
     }
 }
