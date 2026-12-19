@@ -16,6 +16,7 @@ public static class CustomerEndpoints
                 .AddGetMany<Resource>()
                 .AddGet<Resource>()
                 .AddPost<Create, Resource>()
+                .AddPut<Update, Resource>()
                 );
 
             return routeBuilder;

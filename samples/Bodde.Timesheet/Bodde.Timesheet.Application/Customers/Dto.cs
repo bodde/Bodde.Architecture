@@ -15,3 +15,4 @@ public abstract record Upsert
 }
 
 public record Create : Upsert {}
+public record Update : Upsert {}

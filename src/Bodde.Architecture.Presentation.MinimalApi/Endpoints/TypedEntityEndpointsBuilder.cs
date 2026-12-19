@@ -16,13 +16,14 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
             where TEntity : class, IEntity<TKey>
             where TKey : notnull, IEquatable<TKey>
 {
-    #pragma warning disable RDG011 // Type parameters not supported
+#pragma warning disable RDG011 // Type parameters not supported
 
     public TypedEntityEndpointsBuilder<TEntity, TKey> AddGetMany<TResultDto>()
     {
+        var endpointUrl = GetManyEndpointUrl();
         var endpointName = GetManyEndpointName();
         routeBuilder
-            .MapGet("/", (
+            .MapGet(endpointUrl, (
                 [AsParameters] QueryCriteria queryCriteriaParameters,
                 [FromServices] IGetManyService<TEntity, TKey, TResultDto> getManyService
                 ) => HandleGetMany(getManyService, queryCriteriaParameters))
@@ -36,6 +37,7 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
 
     public TypedEntityEndpointsBuilder<TEntity, TKey> AddGet<TResultDto>()
     {
+        var endpointUrl = GetEndpointUrl();
         var endpointName = GetEndpointName();
 
         routeBuilder
@@ -52,21 +54,32 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
     public TypedEntityEndpointsBuilder<TEntity, TKey> AddPost<TRequestDto, TResultDto>(string? operationName = null)
         where TResultDto : IResourceDto<TKey>
     {
-            var endpointUrl = PostEndpointUrl(operationName);
-            var endpointName = PostEndpointName(operationName);
-            routeBuilder
-                .MapPost(endpointUrl, CreateHandlePost<TRequestDto, TResultDto>(operationName))
-                .WithName(endpointName)
-                .WithTags(typeof(TEntity).Name.Pluralize())
-                .Produces<TResultDto>(StatusCodes.Status201Created)
-                .Produces(StatusCodes.Status400BadRequest)
-                ;
+        var endpointUrl = PostEndpointUrl(operationName);
+        var endpointName = PostEndpointName(operationName);
+        routeBuilder
+            .MapPost(endpointUrl, CreateHandlePost<TRequestDto, TResultDto>(operationName))
+            .WithName(endpointName)
+            .WithTags(typeof(TEntity).Name.Pluralize())
+            .Produces<TResultDto>(StatusCodes.Status201Created)
+            .Produces(StatusCodes.Status400BadRequest)
+            ;
 
-            return this;
+        return this;
     }
 
     public TypedEntityEndpointsBuilder<TEntity, TKey> AddPut<TRequestDto, TResultDto>(string? operationName = null)
     {
+        var endpoint = PutEndpointUrl(operationName);
+        var putEndpointName = PutEndpointName(operationName);
+        routeBuilder
+            .MapPut(endpoint, CreateHandlePut<TRequestDto, TResultDto>(operationName))
+            .WithName(putEndpointName)
+            .WithTags(typeof(TEntity).Name.Pluralize())
+            .Produces<TResultDto>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status400BadRequest)
+            ;
+
         return this;
     }
 
@@ -77,12 +90,17 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
 
 #pragma warning restore RDG011 // Type parameters not supported
 
+    private string GetManyEndpointUrl() => "/";
     private string GetManyEndpointName() => $"GetMany{typeof(TEntity).Name.Pluralize()}";
+
+    private string GetEndpointUrl() => "/{id}";
     private string GetEndpointName() => $"Get{typeof(TEntity).Name}";
 
     private string PostEndpointUrl(string? operationName) => $"/{operationName?.Hyphenize()}";
     private string PostEndpointName(string? operationName) => $"Post{operationName?.Dehyphenize()?.Capitalize()}{typeof(TEntity).Name}";
 
+    private string PutEndpointUrl(string? operationName) => $"/{{id}}/{operationName?.Hyphenize()}";
+    private string PutEndpointName(string? operationName) => $"Put{operationName?.Dehyphenize()?.Capitalize()}{typeof(TEntity).Name}";
 
     private async Task<IResult> HandleGetMany<TDto>(
         IGetManyService<TEntity, TKey, TDto> getManyService,
@@ -138,6 +156,38 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
                 return HandleError(logger, ex);
             }
         };
+    }
+
+    private Delegate CreateHandlePut<TRequestDto, TResultDto>(string? operationName = null)
+    {
+        return async (
+            string id,
+            TRequestDto request,
+            IPutService<TEntity, TKey, TRequestDto, TResultDto> putService,
+            ILoggerFactory loggerFactory
+            ) =>
+        {
+            var logger = loggerFactory.CreateLogger(PutEndpointName(operationName));
+
+            try
+            {
+                var key = ConvertToKeyTypeOrThrow(id);
+
+                var putRequest = new PutRequest<TKey, TRequestDto>(key, request);
+
+                var result = await putService.ExecuteAsync(putRequest);
+
+                return Results.Ok(result);
+            }
+            catch (NotFoundException<TEntity, TKey> ex)
+            {
+                return HandleError(logger, ex);
+            }
+            catch (ValidationException ex)
+            {
+                return HandleError(logger, ex);
+            }
+        };       
     }
 
 
