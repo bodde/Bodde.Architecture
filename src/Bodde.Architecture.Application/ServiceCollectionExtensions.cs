@@ -1,7 +1,7 @@
 
 using Bodde.Architecture.Application.Services;
 using Bodde.Architecture.Domain.Services;
-using Bodde.Common.Application.Services;
+using Bodde.Architecture.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bodde.Architecture.Application;

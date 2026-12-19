@@ -2,7 +2,7 @@ using Bodde.Architecture.Domain.Services;
 using Bodde.Architecture.Domain.Exceptions;
 using Bodde.Architecture.Domain.Models;
 
-namespace Bodde.Common.Application.Services;
+namespace Bodde.Architecture.Application.Services;
 
 public class PutValidationEngine<TRequestDto, TEntity>(
     IEnumerable<IPutValidator<TRequestDto, TEntity>> validators
