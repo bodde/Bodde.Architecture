@@ -1,7 +1,6 @@
 
 using Bodde.Architecture.Application.Services;
 using Bodde.Architecture.Domain.Services;
-using Bodde.Architecture.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bodde.Architecture.Application;
@@ -22,6 +21,10 @@ public static class ServiceCollectionExtensions
             services.AddScoped(typeof(IPutValidationEngine<,>), typeof(PutValidationEngine<,>));
             services.AddScoped(typeof(IPutRuleEngine<,>), typeof(PutRuleEngine<,>));
             services.AddScoped(typeof(IPutService<,,,>), typeof(PutService<,,,>));
+
+            services.AddScoped(typeof(IDeleteValidationEngine<>), typeof(DeleteValidationEngine<>));
+            services.AddScoped(typeof(IDeleteRuleEngine<>), typeof(DeleteRuleEngine<>));
+            services.AddScoped(typeof(IDeleteService<,>), typeof(DeleteService<,>));
 
             return services;
         }
