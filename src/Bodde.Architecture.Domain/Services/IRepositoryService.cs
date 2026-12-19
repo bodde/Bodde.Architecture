@@ -17,4 +17,5 @@ public interface IRepositoryService<TEntity, TKey>
     Task<TProjected> GetOrThrowAsync<TProjected>(TKey key, CancellationToken ct = default);
 
     Task<TEntity> AddAsync(TEntity entity, CancellationToken ct = default);
+    Task<TEntity> UpdateAsync(TEntity entity, CancellationToken ct = default);
 }

@@ -101,4 +101,13 @@ public class RepositoryService<TEntity, TKey>(
 
         return entity;
     }
+
+    public virtual async Task<TEntity> UpdateAsync(TEntity entity, CancellationToken ct = default)
+    {
+        DbSet.Update(entity);
+
+        await dbContext.SaveChangesAsync(ct).ConfigureAwait(false);
+        
+        return entity;
+    }
 }
