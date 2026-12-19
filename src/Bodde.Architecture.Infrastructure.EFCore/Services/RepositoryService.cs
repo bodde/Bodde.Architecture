@@ -19,7 +19,7 @@ public class RepositoryService<TEntity, TKey>(
 {    
     protected DbSet<TEntity> DbSet => dbContext.Set<TEntity>();
 
-    public  async Task<TEntity[]> GetManyAsync(QueryCriteria? criteria = null, bool trackEntities = true, CancellationToken ct = default)
+    public async Task<TEntity[]> GetManyAsync(QueryCriteria? criteria = null, bool trackEntities = true, CancellationToken ct = default)
     {        
         var query = trackEntities ? DbSet : DbSet.AsNoTracking();   
 
@@ -77,7 +77,7 @@ public class RepositoryService<TEntity, TKey>(
         return query;
     }
 
-     public virtual async Task<TEntity> GetOrThrowAsync(
+     public async Task<TEntity> GetOrThrowAsync(
         TKey key, 
         bool trackEntity = true,
         CancellationToken ct = default
@@ -89,7 +89,7 @@ public class RepositoryService<TEntity, TKey>(
         return entity;
     }
 
-    public virtual Task<TProjected?> GetOrDefaultAsync<TProjected>(TKey key, CancellationToken ct = default)
+    public Task<TProjected?> GetOrDefaultAsync<TProjected>(TKey key, CancellationToken ct = default)
     {
         var query = DbSet.AsNoTracking().Where(e => e.Id.Equals(key));
         var projectedQuery = mapper.Project<TProjected>(query);
@@ -97,7 +97,7 @@ public class RepositoryService<TEntity, TKey>(
         return projectedQuery.SingleOrDefaultAsync(ct);
     }
 
-    public virtual async Task<TProjected> GetOrThrowAsync<TProjected>(TKey key, CancellationToken ct = default)
+    public async Task<TProjected> GetOrThrowAsync<TProjected>(TKey key, CancellationToken ct = default)
     {
         var dto = await GetOrDefaultAsync<TProjected>(key, ct).ConfigureAwait(false) 
             ?? throw new NotFoundException<TEntity, TKey>(key);
@@ -105,7 +105,7 @@ public class RepositoryService<TEntity, TKey>(
         return dto;
     }
 
-    public virtual async Task<TEntity> AddAsync(TEntity entity, CancellationToken ct = default)
+    public async Task<TEntity> AddAsync(TEntity entity, CancellationToken ct = default)
     {       
         DbSet.Add(entity);
 
@@ -114,12 +114,19 @@ public class RepositoryService<TEntity, TKey>(
         return entity;
     }
 
-    public virtual async Task<TEntity> UpdateAsync(TEntity entity, CancellationToken ct = default)
+    public async Task<TEntity> UpdateAsync(TEntity entity, CancellationToken ct = default)
     {
         DbSet.Update(entity);
 
         await dbContext.SaveChangesAsync(ct).ConfigureAwait(false);
 
         return entity;
+    }
+
+    public async Task DeleteAsync(TEntity entity, CancellationToken ct = default)
+    {        
+        dbContext.Remove(entity);
+
+        await dbContext.SaveChangesAsync(ct).ConfigureAwait(false);
     }
 }
