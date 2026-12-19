@@ -10,6 +10,7 @@
     <ProjectReference Include="..\..\..\src\Bodde.Architecture.Application\Bodde.Architecture.Application.csproj" />
     <ProjectReference Include="..\..\..\src\Bodde.Architecture.Services.Mapster\Bodde.Architecture.Services.Mapster.csproj" />
     <ProjectReference Include="..\..\..\src\Bodde.Architecture.Services.FluentValidations\Bodde.Architecture.Services.FluentValidations.csproj" />
+    <ProjectReference Include="..\Bodde.Timesheet.Domain\Bodde.Timesheet.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>    
