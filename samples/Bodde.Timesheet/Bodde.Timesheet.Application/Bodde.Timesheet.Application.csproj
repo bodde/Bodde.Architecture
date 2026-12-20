@@ -1,13 +1,19 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Bodde.Architecture.Application\Bodde.Architecture.Application.csproj" />
-  </ItemGroup>
-
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Bodde.Architecture.Application\Bodde.Architecture.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Bodde.Architecture.Services.Mapster\Bodde.Architecture.Services.Mapster.csproj" />
+    <ProjectReference Include="..\..\..\src\Bodde.Architecture.Services.FluentValidations\Bodde.Architecture.Services.FluentValidations.csproj" />
+    <ProjectReference Include="..\Bodde.Timesheet.Domain\Bodde.Timesheet.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>    
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+  </ItemGroup>
 </Project>

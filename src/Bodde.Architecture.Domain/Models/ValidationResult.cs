@@ -1,0 +1,18 @@
+using Bodde.Common.Extensions;
+
+namespace Bodde.Architecture.Domain.Models;
+
+public class ValidationResult
+{
+    public bool IsValid => Errors.Count == 0;
+
+    public List<ValidationError> Errors { get; set; } = new List<ValidationError>();
+}
+
+public class ValidationError(string errorCode, string errorMessage, string[]? propertyNames = null)
+{
+    public string[] PropertyNames { get; set; } = propertyNames ?? [];
+    public string ErrorCode { get; set; } = errorCode;
+    public string ErrorMessage { get; set; } = errorMessage;
+    override public string ToString() => ErrorMessage;
+}
