@@ -36,4 +36,5 @@ static void ConfigureApiEndpoints(WebApplication app)
 {
     var api = app.MapGroup("/api");
     api.MapCustomers();
+    api.MapProjects();
 }
