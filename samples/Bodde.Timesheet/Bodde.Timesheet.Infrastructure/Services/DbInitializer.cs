@@ -30,9 +30,11 @@ internal class DbInitializer : IHostedService
     private async Task SeedDataAsync(TimesheetDbContext dbContext, CancellationToken cancellationToken)
     {
         var customers = SeedCustomers(dbContext);
+        SeedProjects(dbContext, customers);
 
         await dbContext.SaveChangesAsync(cancellationToken);
     }
+
 
     private static Customer[] SeedCustomers(TimesheetDbContext dbContext)
     {
@@ -65,6 +67,45 @@ internal class DbInitializer : IHostedService
 
         return customers;
     }
+
+    private static Project[] SeedProjects(TimesheetDbContext dbContext, Customer[] customers)
+    {
+        var projectNames = new[]
+        {
+            "Customer Portal Modernization",
+            "Data Analytics Platform",
+            "Cloud Infrastructure Migration",
+            "Mobile Workforce Application",
+            "Inventory Management System",
+            "E-commerce Platform Upgrade",
+            "Cybersecurity Assessment",
+            "Business Process Automation",
+            "Reporting Dashboard Implementation",
+            "Supply Chain Optimization",
+            "Customer Relationship Management Rollout",
+            "Workforce Scheduling Solution",
+            "Digital Document Management",
+            "Payment Processing Integration",
+            "Predictive Maintenance Program",
+            "Brand and Website Refresh",
+            "Quality Management System",
+            "Smart Facility Monitoring",
+            "Cloud-Based Collaboration Platform"
+        };
+
+        var projects = customers
+            .SelectMany((customer, customerIndex) => Enumerable.Range(0, 3).Select(projectIndex => new Project
+            {
+                Name = projectNames[(customerIndex * 3 + projectIndex) % projectNames.Length],
+                Customer = customer
+            }))
+            .ToArray();
+
+        dbContext.Projects.AddRange(projects);
+
+        return projects;
+    }
+
 
     public Task StopAsync(CancellationToken cancellationToken)
     {

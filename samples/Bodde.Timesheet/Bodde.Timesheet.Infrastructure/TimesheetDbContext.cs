@@ -11,4 +11,5 @@ internal class TimesheetDbContext : DbContext
     }
 
     public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Project> Projects => Set<Project>();
 }
