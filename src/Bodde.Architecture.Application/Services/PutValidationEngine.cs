@@ -16,7 +16,7 @@ public class PutValidationEngine<TRequestDto, TEntity>(
         {
             // TODO logging and try/catch could be added here
 
-            var result = await validator.ValidateAsync(dto, entity);
+            var result = await validator.ValidatePutAsync(dto, entity);
             validationResult.Errors.AddRange(result.Errors);
         }
         

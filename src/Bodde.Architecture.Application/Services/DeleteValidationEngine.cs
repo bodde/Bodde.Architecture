@@ -17,7 +17,7 @@ public class DeleteValidationEngine<TEntity>(
         {
             // TODO logging and try/catch could be added here
 
-            var result = await validator.ValidateAsync(entity, ct);
+            var result = await validator.ValidateDeleteAsync(entity, ct);
             validationResult.Errors.AddRange(result.Errors);
         }
         

@@ -16,7 +16,7 @@ public class PostValidationEngine<TRequestDto>(
         {
             // TODO logging and try/catch could be added here
 
-            var result = await validator.ValidateAsync(dto, ct).ConfigureAwait(false);
+            var result = await validator.ValidatePostAsync(dto, ct).ConfigureAwait(false);
             validationResult.Errors.AddRange(result.Errors);
         }
         

@@ -5,5 +5,5 @@ namespace Bodde.Architecture.Domain.Services;
 
 public interface IDeleteValidator<TEntity> : IValidator
 {
-    Task<ValidationResult> ValidateAsync(TEntity entity, CancellationToken ct = default);
+    Task<ValidationResult> ValidateDeleteAsync(TEntity entity, CancellationToken ct = default);
 }
