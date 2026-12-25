@@ -1,6 +1,7 @@
 using Bodde.Timesheet.Api.Endpoints;
 using Bodde.Timesheet.Application;
 using Bodde.Timesheet.Infrastructure;
+using Microsoft.AspNetCore.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +21,23 @@ static void AddServices(IServiceCollection services)
     services.AddApplicationServices();
 
     services.AddProblemDetails();
-    services.AddOpenApi();  // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
+    // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+    services.AddOpenApi(options =>
+    {
+        var namespacePrefix = "Bodde.Timesheet.Application."; 
+        options.CreateSchemaReferenceId = typeInfo =>
+        {
+            var type = typeInfo.Type;
+
+            if (type.Namespace?.StartsWith(namespacePrefix) == true)
+            {
+                return $"{type.Namespace[namespacePrefix.Length..]}.{type.Name}";
+            }
+
+            return OpenApiOptions.CreateDefaultSchemaReferenceId(typeInfo);
+        };
+    });
 }
 
 static void ConfigurePipeline(WebApplication app)
