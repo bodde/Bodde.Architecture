@@ -1,3 +1,5 @@
+using Bodde.Architecture.Application.Extensions;
+using Bodde.Architecture.Domain.Dto;
 using Bodde.Architecture.Domain.Models;
 using Bodde.Architecture.Domain.Services;
 using Bodde.Timesheet.Application.Services;
@@ -6,22 +8,41 @@ using FluentValidation;
 
 namespace Bodde.Timesheet.Application.Customers;
 
-public class Validator : 
+public class Validator(IRepositoryService<Project, long> projectRepository) : 
     IPostValidator<Create>, 
-    IPutValidator<Update, Customer>
+    IPutValidator<Update, Customer>,
+    IDeleteValidator<Customer>
 {
-    public Task<ValidationResult> ValidateAsync(Create requestDto, CancellationToken ct = default)
+    public Task<ValidationResult> ValidatePostAsync(Create requestDto, CancellationToken ct = default)
     {
         var validator = CreateUpsertValidator<Create>();
         
         return Task.FromResult(validator.Validate(requestDto));
     }
 
-    public Task<ValidationResult> ValidateAsync(Update requestDto, Customer entity)
+    public Task<ValidationResult> ValidatePutAsync(Update requestDto, Customer entity)
     {        
         var validator = CreateUpsertValidator<Update>();
         
         return Task.FromResult(validator.Validate(requestDto));
+    }
+
+    public async Task<ValidationResult> ValidateDeleteAsync(Customer entity, CancellationToken ct = default)
+    {
+        var validationResult = new ValidationResult();
+
+        var projectsWithCustomerCriteria = CreateCustomerProjectsCriteria(entity);
+        var customerProjects = await projectRepository.GetManyAsync(projectsWithCustomerCriteria);
+
+        if (customerProjects.Count() > 0)
+        {
+            validationResult.Errors.Add(new ValidationErrorRelatedResourcesExist<long>(
+                nameof(Project),
+                customerProjects.GetKeys()
+            ));
+        }
+
+        return validationResult;
     }
 
     private FluentValidator<TDto> CreateUpsertValidator<TDto>()
@@ -36,5 +57,10 @@ public class Validator :
         });
 
         return validator;
+    }
+
+    private static QueryCriteria CreateCustomerProjectsCriteria(Customer entity)
+    {
+        return new QueryCriteria(Filter: $"{nameof(Project.CustomerId)} eq {entity.Id}");
     }
 }

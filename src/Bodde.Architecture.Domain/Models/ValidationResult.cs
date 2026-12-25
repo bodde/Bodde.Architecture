@@ -16,3 +16,10 @@ public class ValidationError(string errorCode, string errorMessage, string[]? pr
     public string ErrorMessage { get; set; } = errorMessage;
     override public string ToString() => ErrorMessage;
 }
+
+public class ValidationErrorRelatedResourcesExist<TKey>(string resourceName, TKey[] keyValues)
+    : ValidationError(
+        ErrorCodes.RelatedResourcesExist,
+        $"{resourceName.Pluralize()} with keys '{keyValues.ToCsv()}' exist and prevent deletion.",
+        []
+    ) {}
