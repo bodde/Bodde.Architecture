@@ -13,6 +13,10 @@
     <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.2" />
     <PackageReference Include="Scalar.Aspire" Version="1.7.0" />
+
+    <!-- Pin the patched version to override the vulnerable transitive version brought in by Aspire. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+    
   </ItemGroup>
 
   <ItemGroup>
