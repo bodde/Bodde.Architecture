@@ -30,7 +30,8 @@ internal class DbInitializer : IHostedService
     private async Task SeedDataAsync(TimesheetDbContext dbContext, CancellationToken cancellationToken)
     {
         var customers = SeedCustomers(dbContext);
-        SeedProjects(dbContext, customers);
+        var projects = SeedProjects(dbContext, customers);
+        SeedEntries(dbContext, projects);
 
         await dbContext.SaveChangesAsync(cancellationToken);
     }
@@ -104,6 +105,57 @@ internal class DbInitializer : IHostedService
         dbContext.Projects.AddRange(projects);
 
         return projects;
+    }
+
+    private void SeedEntries(TimesheetDbContext dbContext, Project[] projects)
+    {
+        var entryNames = new[]
+        {
+            "Requirements workshop",
+            "Project planning",
+            "Architecture review",
+            "Database schema design",
+            "API endpoint implementation",
+            "Frontend development",
+            "Integration testing",
+            "Bug investigation",
+            "Code review",
+            "Deployment preparation",
+            "Customer feedback review",
+            "Documentation update",
+            "Performance analysis",
+            "Security assessment",
+            "User interface refinement",
+            "Data migration",
+            "Automated test development",
+            "Production issue resolution",
+            "Sprint planning",
+            "Release verification"
+        };
+
+        var entryStartTimes = new[]
+        {
+            new DateTimeOffset(2026, 11, 2, 9, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 11, 4, 10, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 11, 6, 13, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 11, 9, 9, 30, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 11, 11, 11, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 11, 13, 14, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 11, 16, 9, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 11, 18, 10, 30, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 11, 20, 13, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 11, 23, 9, 0, 0, TimeSpan.Zero)
+        };
+
+        var entries = projects.SelectMany(project => entryStartTimes.Select(startedOn => new Entry
+        {
+            Name = entryNames[Random.Shared.Next(entryNames.Length)],
+            Project = project,
+            StartedOn = startedOn,
+            CompletedOn = startedOn.AddHours(3)
+        }));
+
+        dbContext.Entries.AddRange(entries);
     }
 
 
