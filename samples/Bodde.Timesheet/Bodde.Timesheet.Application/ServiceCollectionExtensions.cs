@@ -15,6 +15,8 @@ public static class ServiceCollectionExtensions
 
             services.AddValidators(cfg => cfg
                 .Add<Customers.Validator>()
+                .Add<Projects.Validator>()
+                .Add<Entries.Validator>()
                 );
 
             return services;
