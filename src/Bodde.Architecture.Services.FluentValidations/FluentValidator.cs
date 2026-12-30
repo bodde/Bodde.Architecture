@@ -25,4 +25,20 @@ public class FluentValidator<T> : AbstractValidator<T>
                 .ToList()
         };
     }
+
+    public new async Task<ValidationResult> ValidateAsync(T instance, CancellationToken ct)
+    {
+        var result = await base.ValidateAsync(instance, ct).ConfigureAwait(false);
+
+        return new ValidationResult
+        {
+            Errors = result.Errors
+                .Select(e => new ValidationError(
+                    e.ErrorCode,
+                    e.ErrorMessage,
+                    [ e.PropertyName ]
+                ))  
+                .ToList()
+        };
+    }
 }
