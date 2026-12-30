@@ -1,4 +1,4 @@
-- [ ] Reorganize Timesheet sample with features
+- [x] Reorganize Timesheet sample with features
 - [ ] Rules framework
 - [ ] Rules and validators automatic registration
 - [ ] Application and Domain levels as .NET Standard 2.0
@@ -6,4 +6,5 @@
 - [ ] Nuget packages
 - [ ] Solution template - https://learn.microsoft.com/en-us/dotnet/core/tools/templates
 - [ ] Create reusable validators for unique constraints for put and post, related entities integrity for delete, etc
+- [ ] Use DataAnnotations on Dtos for standard validations instead of validators ?
 - [ ] Create lookup endpoints
