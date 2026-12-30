@@ -13,6 +13,8 @@ public interface IRepositoryService<TEntity, TKey>
     Task<TEntity?> GetOrDefaultAsync(TKey key, bool trackEntity = true, CancellationToken ct = default);
     Task<TEntity> GetOrThrowAsync(TKey key, bool trackEntity = true, CancellationToken ct = default);
 
+    Task<bool> ExistsAsync(TKey key, CancellationToken ct = default);
+
     Task<TProjected?> GetOrDefaultAsync<TProjected>(TKey key, CancellationToken ct = default);
     Task<TProjected> GetOrThrowAsync<TProjected>(TKey key, CancellationToken ct = default);
 

@@ -105,6 +105,9 @@ public class RepositoryService<TEntity, TKey>(
         return dto;
     }
 
+    public Task<bool> ExistsAsync(TKey key, CancellationToken ct = default)
+        => DbSet.AnyAsync(_ => _.Id.Equals(key), ct);
+    
     public async Task<TEntity> AddAsync(TEntity entity, CancellationToken ct = default)
     {       
         DbSet.Add(entity);
