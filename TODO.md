@@ -1,7 +1,9 @@
+- [ ] Reorganize Timesheet sample with features
 - [ ] Rules framework
 - [ ] Rules and validators automatic registration
-- [ ] Reorganize Timesheet sample with features
 - [ ] Application and Domain levels as .NET Standard 2.0
 - [ ] Presentation, Infrastructure, Services levels  as .NET 8, 9, 10
 - [ ] Nuget packages
 - [ ] Solution template - https://learn.microsoft.com/en-us/dotnet/core/tools/templates
+- [ ] Create reusable validators for unique constraints for put and post, related entities integrity for delete, etc
+- [ ] Create lookup endpoints
