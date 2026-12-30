@@ -149,7 +149,7 @@ internal class DbInitializer : IHostedService
 
         var entries = projects.SelectMany(project => entryStartTimes.Select(startedOn => new Entry
         {
-            Name = entryNames[Random.Shared.Next(entryNames.Length)],
+            Title = entryNames[Random.Shared.Next(entryNames.Length)],
             Project = project,
             StartedOn = startedOn,
             CompletedOn = startedOn.AddHours(3)

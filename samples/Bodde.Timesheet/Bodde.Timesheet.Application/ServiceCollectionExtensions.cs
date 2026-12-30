@@ -1,5 +1,6 @@
 using Bodde.Architecture.Application;
 using Bodde.Architecture.Services.Mapster;
+using Bodde.Timesheet.Application.Entries.Common;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bodde.Timesheet.Application;
@@ -13,11 +14,16 @@ public static class ServiceCollectionExtensions
             services.AddArchitectureServices();
             services.AddMapsterServices();
 
-            services.AddValidators(cfg => cfg
-                .Add<Customers.Validator>()
-                .Add<Projects.Validator>()
-                .Add<Entries.Validator>()
+            services.AddFeatures(cfg => cfg
+                .Add<Customers.Crud>()
+                .Add<Projects.Crud>()
+                .Add<Entries.Crud>()
+                .Add<Entries.Start>()
+                .Add<Entries.Stop>()
+                .Add<Entries.Restart>()
                 );
+
+            services.AddScoped<CompletePendingEntriesService>();
 
             return services;
         }

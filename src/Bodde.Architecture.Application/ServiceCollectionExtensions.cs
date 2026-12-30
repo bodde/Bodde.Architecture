@@ -29,35 +29,37 @@ public static class ServiceCollectionExtensions
             return services;
         }
 
-        public T AddValidators(Action<ValidatorBuilder> addValidators)
+        public T AddFeatures(Action<FeatureBuilder> configureFeatures)
         {
-            var validatorBuilderInstance = new ValidatorBuilder(services);
-            addValidators(validatorBuilderInstance);
+            var validatorBuilderInstance = new FeatureBuilder(services);
+            configureFeatures(validatorBuilderInstance);
 
             return services;
         }
     }
 
-    public class ValidatorBuilder
+    public class FeatureBuilder
     {
         private IServiceCollection services;
 
-        public ValidatorBuilder(IServiceCollection services)
+        public FeatureBuilder(IServiceCollection services)
         {
             this.services = services;
         }
 
-        public ValidatorBuilder Add<TValidator>()
-            where TValidator : class, IValidator
+        public FeatureBuilder Add<TFeature>()
         {
-            var validatorType = typeof(TValidator);
+            var featureType = typeof(TFeature);
 
-            var validatorInterfaces = validatorType
+            var featureInterfaces = featureType
                 .GetInterfaces()
-                .Where(i => i.IsGenericType && i.IsAssignableTo(typeof(IValidator)))
+                .Where(i => 
+                    i.IsAssignableTo(typeof(IValidator))
+                    || i.IsAssignableTo(typeof(IRule))
+                )
                 .ToList();
            
-            validatorInterfaces.ForEach(i => services.AddScoped(i, validatorType));
+            featureInterfaces.ForEach(i => services.AddScoped(i, featureType));
 
             return this;
         }

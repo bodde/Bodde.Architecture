@@ -6,7 +6,7 @@ public class Entry : IEntity<long>
 {
     public long Id { get; set; }
 
-    public required string Name { get; set; }
+    public required string Title { get; set; }
 
     public long ProjectId { get; set; }
 

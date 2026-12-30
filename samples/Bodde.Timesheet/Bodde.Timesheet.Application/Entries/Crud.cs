@@ -1,44 +1,12 @@
-using Bodde.Architecture.Domain.Dto;
+using Bodde.Architecture.Domain.Entities;
 using Bodde.Architecture.Domain.Models;
 using Bodde.Architecture.Domain.Services;
 using Bodde.Timesheet.Application.Services;
 using Bodde.Timesheet.Domain.Entities;
+using Bodde.Architecture.Services.FluentValidations;
 using FluentValidation;
 
-
 namespace Bodde.Timesheet.Application.Entries;
-
-public record ListItem : IResourceDto<long>
-{
-    public long Id { get; set; }
-
-    public required string Title { get; set; }
-
-    public required long ProjectId { get; set; }
-
-    public required string ProjectName { get; set; }
-
-    public required long ProjectCustomerId { get; set; }
-
-    public required string ProjectCustomerName { get; set; }
-
-    public DateTimeOffset StartedOn { get; set; }
-
-    public DateTimeOffset? CompletedOn { get; set; }
-}
-
-public record Detail : IResourceDto<long>
-{
-    public long Id { get; set; }
-
-    public required string Title { get; set; }
-
-    public required Projects.Detail Project { get; set;  }
-
-    public DateTimeOffset StartedOn { get; set; }
-
-    public DateTimeOffset? CompletedOn { get; set; }
-}
 
 public abstract record Upsert
 {
@@ -55,22 +23,22 @@ public record Create : Upsert { }
 public record Update : Upsert { }
 
 
-public class Validator() : 
-    IPostValidator<Create>, 
-    IPutValidator<Update, Entry>
+public class Crud(
+        IRepositoryService<Project, long> projectRepositoryService
+    ) 
+    : IPostValidator<Create>
+    , IPutValidator<Update, Entry>
 {
     public Task<ValidationResult> ValidatePostAsync(Create requestDto, CancellationToken ct = default)
     {
         var validator = CreateUpsertValidator<Create>();
-        
-        return Task.FromResult(validator.Validate(requestDto));
+        return validator.ValidateAsync(requestDto, ct);
     }
 
-    public Task<ValidationResult> ValidatePutAsync(Update requestDto, Entry entity)
+    public Task<ValidationResult> ValidatePutAsync(Update requestDto, Entry entity,  CancellationToken ct = default)
     {        
         var validator = CreateUpsertValidator<Update>();
-        
-        return Task.FromResult(validator.Validate(requestDto));
+        return validator.ValidateAsync(requestDto, ct);
     }
 
     private FluentValidator<TDto> CreateUpsertValidator<TDto>()
@@ -80,9 +48,12 @@ public class Validator() :
         {
             cfg.RuleFor(x => x.Title).NotEmpty().WithErrorCode(ErrorCodes.Required);
             cfg.RuleFor(x => x.ProjectId).NotNull().WithErrorCode(ErrorCodes.Required);
+            cfg.RuleFor(x => x.ProjectId).EntityMustExistAsync(projectRepositoryService);
             cfg.RuleFor(x => x.StartedOn).NotEmpty().WithErrorCode(ErrorCodes.Required);
         });
 
         return validator;
     }
+
+
 }
