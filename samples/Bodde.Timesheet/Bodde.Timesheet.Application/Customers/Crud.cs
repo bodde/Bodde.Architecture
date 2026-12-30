@@ -24,7 +24,7 @@ public record Create : Upsert {}
 public record Update : Upsert {}
 
 
-public class Validator(IRepositoryService<Project, long> projectRepository) : 
+public class Crud(IRepositoryService<Project, long> projectRepository) : 
     IPostValidator<Create>, 
     IPutValidator<Update, Customer>,
     IDeleteValidator<Customer>
@@ -36,7 +36,7 @@ public class Validator(IRepositoryService<Project, long> projectRepository) :
         return Task.FromResult(validator.Validate(requestDto));
     }
 
-    public Task<ValidationResult> ValidatePutAsync(Update requestDto, Customer entity)
+    public Task<ValidationResult> ValidatePutAsync(Update requestDto, Customer entity,  CancellationToken ct = default)
     {        
         var validator = CreateUpsertValidator<Update>();
         
