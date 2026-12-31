@@ -1,4 +1,5 @@
 using Bodde.Architecture.Domain.Models;
+using Bodde.Architecture.Domain.Rules;
 using Bodde.Architecture.Domain.Services;
 using Bodde.Timesheet.Domain.Entities;
 

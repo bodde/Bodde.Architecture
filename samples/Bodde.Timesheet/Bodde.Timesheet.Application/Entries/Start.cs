@@ -1,4 +1,5 @@
 using Bodde.Architecture.Domain.Models;
+using Bodde.Architecture.Domain.Rules;
 using Bodde.Architecture.Domain.Services;
 using Bodde.Architecture.Services.FluentValidations;
 using Bodde.Timesheet.Application.Entries.Common;

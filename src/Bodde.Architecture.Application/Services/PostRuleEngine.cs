@@ -1,3 +1,4 @@
+using Bodde.Architecture.Domain.Rules;
 using Bodde.Architecture.Domain.Services;
 
 namespace Bodde.Architecture.Application.Services;
