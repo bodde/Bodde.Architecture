@@ -1,3 +1,4 @@
+using Bodde.Architecture.Domain.Dto;
 using Bodde.Architecture.Domain.Entities;
 using Bodde.Architecture.Domain.Models;
 using Bodde.Architecture.Domain.Services;
@@ -15,12 +16,19 @@ public static class RuleBuilderExtensions
                 IRepositoryService<TEntity, TKey> repositoryService
             )
             where TEntity : class, IEntity<TKey>
-            where TKey : notnull, IEquatable<TKey>
-            => ruleBuilder
-                .CustomAsync(CreateEntityExistsValidationRule<T, TProperty, TEntity, TKey>(repositoryService));
+            where TKey : notnull, IEquatable<TKey> => ruleBuilder
+                .CustomAsync(CreateEntityMustExistsValidationRule<T, TProperty, TEntity, TKey>(repositoryService));
+
+        public IRuleBuilderOptionsConditions<T, TProperty> RelatedEntitiesMustNotExistAsync<TEntity, TKey>(
+                IRepositoryService<TEntity, TKey> repositoryService,
+                string foreignKeyName
+            )
+            where TEntity : class, IEntity<TKey>
+            where TKey : notnull, IEquatable<TKey> => ruleBuilder
+                .CustomAsync(RelatedEntitiesMustNotExistValidationRule<T, TProperty, TEntity, TKey>(repositoryService, foreignKeyName));
     }
 
-    private static Func<TProperty, ValidationContext<T>, CancellationToken, Task> CreateEntityExistsValidationRule<T, TProperty, TEntity, TKey>(
+    private static Func<TProperty, ValidationContext<T>, CancellationToken, Task> CreateEntityMustExistsValidationRule<T, TProperty, TEntity, TKey>(
         IRepositoryService<TEntity, TKey> repositoryService
         )
         where TEntity : class, IEntity<TKey>
@@ -41,6 +49,31 @@ public static class RuleBuilderExtensions
                     PropertyName = ctx.PropertyPath,
                     ErrorCode = ErrorCodes.RelatedResourceNotFound,
                     ErrorMessage = $"{typeof(TEntity).Name} with key {propertyValueString ?? "<null>"} does not exists"
+                };
+
+                ctx.AddFailure(failure);       
+            }
+        };
+
+
+    private static Func<TProperty, ValidationContext<T>, CancellationToken, Task> RelatedEntitiesMustNotExistValidationRule<T, TProperty, TEntity, TKey>(
+        IRepositoryService<TEntity, TKey> repositoryService, string foreignKeyName)
+        where TEntity : class, IEntity<TKey>
+        where TKey: notnull, IEquatable<TKey>
+        => async (propertyValue, ctx, ct) =>
+        {
+            ArgumentNullException.ThrowIfNull(repositoryService);
+
+            var queryCriteria = new QueryCriteria(Filter: $"{foreignKeyName} eq {propertyValue}");
+            var entitiesExist = await repositoryService.ExistManyAsync(queryCriteria, ct);
+
+            if(entitiesExist)
+            {
+                var failure = new ValidationFailure
+                {
+                    PropertyName = ctx.PropertyPath,
+                    ErrorCode = ErrorCodes.RelatedResourcesExist,
+                    ErrorMessage = $"{typeof(TEntity).Name.Pluralize()} related to {typeof(T).Name} exist and prevent the requested operation."
                 };
 
                 ctx.AddFailure(failure);       

@@ -2,7 +2,7 @@ using Bodde.Architecture.Application.Extensions;
 using Bodde.Architecture.Domain.Dto;
 using Bodde.Architecture.Domain.Models;
 using Bodde.Architecture.Domain.Services;
-using Bodde.Timesheet.Application.Services;
+using Bodde.Architecture.Services.FluentValidations;
 using Bodde.Timesheet.Domain.Entities;
 using FluentValidation;
 
@@ -30,41 +30,18 @@ public class Crud(IRepositoryService<Project, long> projectRepository) :
     IDeleteValidator<Customer>
 {
     public Task<ValidationResult> ValidatePostAsync(Create requestDto, CancellationToken ct = default)
-    {
-        var validator = CreateUpsertValidator<Create>();
-        
-        return Task.FromResult(validator.Validate(requestDto));
-    }
+        => CreateUpsertValidator(requestDto).ValidateAsync(ct);
 
     public Task<ValidationResult> ValidatePutAsync(Update requestDto, Customer entity,  CancellationToken ct = default)
-    {        
-        var validator = CreateUpsertValidator<Update>();
-        
-        return Task.FromResult(validator.Validate(requestDto));
-    }
+        => CreateUpsertValidator(requestDto).ValidateAsync(ct);
 
-    public async Task<ValidationResult> ValidateDeleteAsync(Customer entity, CancellationToken ct = default)
-    {
-        var validationResult = new ValidationResult();
+    public Task<ValidationResult> ValidateDeleteAsync(Customer entity, CancellationToken ct = default)
+        => CreateDeleteValidator(entity).ValidateAsync(ct);
 
-        var projectsWithCustomerCriteria = CreateCustomerProjectsCriteria(entity);
-        var customerProjects = await projectRepository.GetManyAsync(projectsWithCustomerCriteria);
-
-        if (customerProjects.Count() > 0)
-        {
-            validationResult.Errors.Add(new ValidationErrorRelatedResourcesExist<long>(
-                nameof(Project),
-                customerProjects.GetKeys()
-            ));
-        }
-
-        return validationResult;
-    }
-
-    private FluentValidator<TDto> CreateUpsertValidator<TDto>()
+    private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto dto)
         where TDto : Upsert
     {
-        var validator = new FluentValidator<TDto>(cfg =>
+        var validator = new FluentValidator<TDto>(dto, cfg =>
         {
             cfg.RuleFor(x => x.Name)
                 .NotEmpty()
@@ -75,8 +52,11 @@ public class Crud(IRepositoryService<Project, long> projectRepository) :
         return validator;
     }
 
-    private static QueryCriteria CreateCustomerProjectsCriteria(Customer entity)
+    private FluentValidator<Customer> CreateDeleteValidator(Customer entity)
     {
-        return new QueryCriteria(Filter: $"{nameof(Project.CustomerId)} eq {entity.Id}");
+        return new FluentValidator<Customer>(entity, cfg =>
+        {
+            cfg.RuleFor(x => x.Id).RelatedEntitiesMustNotExistAsync(projectRepository, nameof(Project.CustomerId));
+        });
     }
 }

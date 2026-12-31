@@ -1,16 +1,19 @@
 using Bodde.Architecture.Domain.Models;
 using FluentValidation;
 
-namespace Bodde.Timesheet.Application.Services;
+namespace Bodde.Architecture.Services.FluentValidations;
 
 public class FluentValidator<T> : AbstractValidator<T>
 {
-    public FluentValidator(Action<AbstractValidator<T>> configure)
+    private readonly T instance;
+
+    public FluentValidator(T instance, Action<AbstractValidator<T>> configure)
     {
         configure(this);
+        this.instance = instance;
     }
 
-    public new ValidationResult Validate(T instance)
+    public ValidationResult Validate()
     {
         var result = base.Validate(instance);
 
@@ -26,7 +29,7 @@ public class FluentValidator<T> : AbstractValidator<T>
         };
     }
 
-    public new async Task<ValidationResult> ValidateAsync(T instance, CancellationToken ct)
+    public async Task<ValidationResult> ValidateAsync(CancellationToken ct)
     {
         var result = await base.ValidateAsync(instance, ct).ConfigureAwait(false);
 
