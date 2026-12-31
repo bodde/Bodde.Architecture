@@ -105,6 +105,20 @@ public class RepositoryService<TEntity, TKey>(
         return dto;
     }
 
+    public Task<bool> ExistsAsync(TKey key, CancellationToken ct = default)
+        => DbSet.AnyAsync(_ => _.Id.Equals(key), ct);
+    
+    public Task<bool> ExistManyAsync(QueryCriteria? criteria = null, CancellationToken ct = default)
+    {        
+        var query = DbSet.AsNoTracking();   
+
+        query = criteria != null 
+            ? query.Apply(criteria.ToODataCriteria()) 
+            : query; 
+
+        return query.AnyAsync(ct);
+    }
+
     public async Task<TEntity> AddAsync(TEntity entity, CancellationToken ct = default)
     {       
         DbSet.Add(entity);
@@ -129,4 +143,5 @@ public class RepositoryService<TEntity, TKey>(
 
         await dbContext.SaveChangesAsync(ct).ConfigureAwait(false);
     }
+
 }

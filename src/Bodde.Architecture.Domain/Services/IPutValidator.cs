@@ -4,5 +4,5 @@ namespace Bodde.Architecture.Domain.Services;
 
 public interface IPutValidator<TRequestDto, TEntity> : IValidator
 {
-    Task<ValidationResult> ValidatePutAsync(TRequestDto requestDto, TEntity entity);
+    Task<ValidationResult> ValidatePutAsync(TRequestDto requestDto, TEntity entity, CancellationToken ct = default);
 }

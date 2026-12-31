@@ -23,3 +23,6 @@ public class ValidationErrorRelatedResourcesExist<TKey>(string resourceName, TKe
         $"{resourceName.Pluralize()} with keys '{keyValues.ToCsv()}' exist and prevent deletion.",
         []
     ) {}
+
+public class ValidationErrorInvalidOperation(string message)
+    : ValidationError(ErrorCodes.InvalidOperation, message) {}

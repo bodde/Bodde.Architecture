@@ -11,4 +11,6 @@ public class Project : IEntity<long>
     public long CustomerId { get; set; }
 
     public Customer? Customer { get; set; }
+
+    public ICollection<Entry> Entries { get; set; } = [];
 }
