@@ -4,7 +4,6 @@
 - [x] Create reusable validator rule for related entities integrity on delete requests
 - [x] Create reusable validator rule for existance of entities specified by id into post and put requests
 - [x] Reorganize Domain interfaces and Application implementation into Rules, Validations, Services folders
-- [ ] Move Rules and Validation interfaces to Application level, no need to keep them at Domain level
 - [ ] Create reusable validators for unique constraints for put and post
 - [ ] Application and Domain levels as .NET Standard 2.0
 - [ ] Presentation and Infrastructure levels as .NET 8, 9, 10
