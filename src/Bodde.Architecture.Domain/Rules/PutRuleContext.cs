@@ -1,4 +1,4 @@
-namespace Bodde.Architecture.Domain.Models;
+namespace Bodde.Architecture.Domain.Rules;
 
 public class PutRuleContext<TRequestDto, TEntity>(
     TEntity originalEntity,

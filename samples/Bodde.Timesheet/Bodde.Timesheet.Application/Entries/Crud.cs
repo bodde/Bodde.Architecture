@@ -1,8 +1,8 @@
-using Bodde.Architecture.Domain.Models;
 using Bodde.Architecture.Domain.Services;
 using Bodde.Timesheet.Domain.Entities;
 using Bodde.Architecture.Services.FluentValidations;
 using FluentValidation;
+using Bodde.Architecture.Domain.Validations;
 
 namespace Bodde.Timesheet.Application.Entries;
 
@@ -28,30 +28,18 @@ public class Crud(
     , IPutValidator<Update, Entry>
 {
     public Task<ValidationResult> ValidatePostAsync(Create requestDto, CancellationToken ct = default)
-    {
-        var validator = CreateUpsertValidator(requestDto);
-        return validator.ValidateAsync(ct);
-    }
+        => CreateUpsertValidator(requestDto).ValidateAsync(ct);
 
     public Task<ValidationResult> ValidatePutAsync(Update requestDto, Entry entity,  CancellationToken ct = default)
-    {        
-        var validator = CreateUpsertValidator(requestDto);
-        return validator.ValidateAsync(ct);
-    }
+        => CreateUpsertValidator(requestDto).ValidateAsync(ct);
 
-    private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto dto)
-        where TDto : Upsert
-    {
-        var validator = new FluentValidator<TDto>(dto, cfg =>
+    private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto requestDto) where TDto : Upsert
+        => new(requestDto, cfg =>
         {
-            cfg.RuleFor(x => x.Title).NotEmpty().WithErrorCode(ErrorCodes.Required);
-            cfg.RuleFor(x => x.ProjectId).NotNull().WithErrorCode(ErrorCodes.Required);
+            cfg.RuleFor(x => x.Title).NotEmpty().WithErrorCode(ValidationErrorCodes.Required);
+            cfg.RuleFor(x => x.ProjectId).NotNull().WithErrorCode(ValidationErrorCodes.Required);
             cfg.RuleFor(x => x.ProjectId).EntityMustExistAsync(projectRepositoryService);
-            cfg.RuleFor(x => x.StartedOn).NotEmpty().WithErrorCode(ErrorCodes.Required);
+            cfg.RuleFor(x => x.StartedOn).NotEmpty().WithErrorCode(ValidationErrorCodes.Required);
         });
-
-        return validator;
-    }
-
 
 }

@@ -1,5 +1,5 @@
 using System;
-using Bodde.Architecture.Domain.Models;
+using Bodde.Architecture.Domain.Rules;
 
 namespace Bodde.Architecture.Domain.Services;
 

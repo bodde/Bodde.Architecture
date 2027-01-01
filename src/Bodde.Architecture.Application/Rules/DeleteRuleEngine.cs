@@ -1,7 +1,6 @@
-using System;
-using Bodde.Architecture.Domain.Services;
+using Bodde.Architecture.Domain.Rules;
 
-namespace Bodde.Architecture.Application.Services;
+namespace Bodde.Architecture.Application.Rules;
 
 public class DeleteRuleEngine<TEntity>(IEnumerable<IDeleteRule<TEntity>> rules) 
     : IDeleteRuleEngine<TEntity>

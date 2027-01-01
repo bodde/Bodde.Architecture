@@ -1,5 +1,6 @@
-using Bodde.Architecture.Domain.Models;
+using Bodde.Architecture.Domain.Rules;
 using Bodde.Architecture.Domain.Services;
+using Bodde.Architecture.Domain.Validations;
 using Bodde.Architecture.Services.FluentValidations;
 using Bodde.Timesheet.Application.Entries.Common;
 using Bodde.Timesheet.Domain.Entities;
@@ -20,8 +21,8 @@ public class Start(
     {        
         var validator = new FluentValidator<StartRequest>(dto, cfg =>
         {
-            cfg.RuleFor(x => x.Name).NotEmpty().WithErrorCode(ErrorCodes.Required);
-            cfg.RuleFor(x => x.ProjectId).NotNull().WithErrorCode(ErrorCodes.Required);
+            cfg.RuleFor(x => x.Name).NotEmpty().WithErrorCode(ValidationErrorCodes.Required);
+            cfg.RuleFor(x => x.ProjectId).NotNull().WithErrorCode(ValidationErrorCodes.Required);
             cfg.RuleFor(x => x.ProjectId).EntityMustExistAsync(projectRepository);
         });
 

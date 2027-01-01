@@ -1,6 +1,6 @@
-using Bodde.Architecture.Domain.Services;
+using Bodde.Architecture.Domain.Rules;
 
-namespace Bodde.Architecture.Application.Services;
+namespace Bodde.Architecture.Application.Rules;
 
 public class PostRuleEngine<TRequestDto, TEntity>(IEnumerable<IPostRule<TRequestDto, TEntity>> rules) 
     : IPostRuleEngine<TRequestDto, TEntity>

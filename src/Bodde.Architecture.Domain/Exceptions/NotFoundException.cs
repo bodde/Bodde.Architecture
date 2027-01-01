@@ -1,4 +1,3 @@
-using System;
 using Bodde.Architecture.Domain.Entities;
 
 namespace Bodde.Architecture.Domain.Exceptions;

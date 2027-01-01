@@ -1,8 +1,6 @@
-using Bodde.Architecture.Domain.Exceptions;
-using Bodde.Architecture.Domain.Models;
-using Bodde.Architecture.Domain.Services;
+using Bodde.Architecture.Domain.Validations;
 
-namespace Bodde.Architecture.Application.Services;
+namespace Bodde.Architecture.Application.Validations;
 
 public class PostValidationEngine<TRequestDto>(
     IEnumerable<IPostValidator<TRequestDto>> validators

@@ -1,5 +1,5 @@
-using Bodde.Architecture.Domain.Models;
-using Bodde.Architecture.Domain.Services;
+using Bodde.Architecture.Domain.Rules;
+using Bodde.Architecture.Domain.Validations;
 using Bodde.Timesheet.Domain.Entities;
 
 namespace Bodde.Timesheet.Application.Entries;

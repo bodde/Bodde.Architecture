@@ -1,7 +1,7 @@
-using Bodde.Architecture.Domain.Models;
+using Bodde.Architecture.Domain.Rules;
 using Bodde.Architecture.Domain.Services;
 
-namespace Bodde.Architecture.Application.Services;
+namespace Bodde.Architecture.Application.Rules;
 
 public class PutRuleEngine<TRequestDto, TEntity>(IEnumerable<IPutRule<TRequestDto, TEntity>> rules) 
     : IPutRuleEngine<TRequestDto, TEntity>
