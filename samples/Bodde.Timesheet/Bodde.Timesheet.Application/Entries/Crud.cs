@@ -1,4 +1,3 @@
-using Bodde.Architecture.Domain.Models;
 using Bodde.Architecture.Domain.Services;
 using Bodde.Timesheet.Domain.Entities;
 using Bodde.Architecture.Services.FluentValidations;
@@ -37,10 +36,10 @@ public class Crud(
     private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto requestDto) where TDto : Upsert
         => new(requestDto, cfg =>
         {
-            cfg.RuleFor(x => x.Title).NotEmpty().WithErrorCode(ErrorCodes.Required);
-            cfg.RuleFor(x => x.ProjectId).NotNull().WithErrorCode(ErrorCodes.Required);
+            cfg.RuleFor(x => x.Title).NotEmpty().WithErrorCode(ValidationErrorCodes.Required);
+            cfg.RuleFor(x => x.ProjectId).NotNull().WithErrorCode(ValidationErrorCodes.Required);
             cfg.RuleFor(x => x.ProjectId).EntityMustExistAsync(projectRepositoryService);
-            cfg.RuleFor(x => x.StartedOn).NotEmpty().WithErrorCode(ErrorCodes.Required);
+            cfg.RuleFor(x => x.StartedOn).NotEmpty().WithErrorCode(ValidationErrorCodes.Required);
         });
 
 }

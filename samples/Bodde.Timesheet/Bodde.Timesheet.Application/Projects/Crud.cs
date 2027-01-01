@@ -1,6 +1,4 @@
-using System.Security.Principal;
 using Bodde.Architecture.Domain.Dto;
-using Bodde.Architecture.Domain.Models;
 using Bodde.Architecture.Domain.Services;
 using Bodde.Architecture.Domain.Validations;
 using Bodde.Architecture.Services.FluentValidations;
@@ -60,8 +58,8 @@ public class Crud(
     private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto requestDto) where TDto : Upsert
         => new(requestDto, cfg =>
         {
-            cfg.RuleFor(x => x.Name).NotEmpty().WithErrorCode(ErrorCodes.Required);
-            cfg.RuleFor(x => x.CustomerId).NotNull().WithErrorCode(ErrorCodes.Required);
+            cfg.RuleFor(x => x.Name).NotEmpty().WithErrorCode(ValidationErrorCodes.Required);
+            cfg.RuleFor(x => x.CustomerId).NotNull().WithErrorCode(ValidationErrorCodes.Required);
             cfg.RuleFor(x => x.CustomerId).EntityMustExistAsync(customerRepository);
         });
 

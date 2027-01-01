@@ -1,6 +1,6 @@
-namespace Bodde.Architecture.Domain.Models;
+namespace Bodde.Architecture.Domain.Validations;
 
-public static class ErrorCodes
+public static class ValidationErrorCodes
 {
     public const string Required = "Required";
     public const string InvalidFormat = "InvalidFormat";

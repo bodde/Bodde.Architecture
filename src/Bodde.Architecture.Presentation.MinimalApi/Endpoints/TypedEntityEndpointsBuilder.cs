@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Builder;
 using Bodde.Architecture.Domain.Services;
 using Microsoft.Extensions.Logging;
-using Bodde.Architecture.Domain.Models;
 using Bodde.Architecture.Domain.Exceptions;
+using Bodde.Architecture.Domain.Validations;
 
 namespace Bodde.Architecture.Presentation.MinimalApi.Endpoints;
 
@@ -258,7 +258,7 @@ public class TypedEntityEndpointsBuilder<TEntity, TKey>(IEndpointRouteBuilder ro
                 Errors =
                 [
                     new ValidationError(
-                            ErrorCodes.InvalidFormat,
+                            ValidationErrorCodes.InvalidFormat,
                             ex.Message,
                             [nameof(id)]
                         )

@@ -1,7 +1,7 @@
 using Bodde.Architecture.Domain.Dto;
 using Bodde.Architecture.Domain.Entities;
-using Bodde.Architecture.Domain.Models;
 using Bodde.Architecture.Domain.Services;
+using Bodde.Architecture.Domain.Validations;
 using Bodde.Common.Extensions;
 using FluentValidation;
 using FluentValidation.Results;
@@ -47,7 +47,7 @@ public static class RuleBuilderExtensions
                 var failure = new ValidationFailure
                 {
                     PropertyName = ctx.PropertyPath,
-                    ErrorCode = ErrorCodes.RelatedResourceNotFound,
+                    ErrorCode = ValidationErrorCodes.RelatedResourceNotFound,
                     ErrorMessage = $"{typeof(TEntity).Name} with key {propertyValueString ?? "<null>"} does not exists"
                 };
 
@@ -72,7 +72,7 @@ public static class RuleBuilderExtensions
                 var failure = new ValidationFailure
                 {
                     PropertyName = ctx.PropertyPath,
-                    ErrorCode = ErrorCodes.RelatedResourcesExist,
+                    ErrorCode = ValidationErrorCodes.RelatedResourcesExist,
                     ErrorMessage = $"{typeof(TEntity).Name.Pluralize()} related to {typeof(T).Name} exist and prevent the requested operation."
                 };
 

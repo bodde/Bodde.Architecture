@@ -1,9 +1,8 @@
 
 
-using Bodde.Architecture.Domain.Models;
 using Bodde.Common.Extensions;
 
-namespace Bodde.Architecture.Domain.Exceptions;
+namespace Bodde.Architecture.Domain.Validations;
 
 public class ValidationException(params ValidationResult[] errors) 
     : ApplicationException(errors.SelectMany(e => e.Errors).ToCsv(Environment.NewLine))

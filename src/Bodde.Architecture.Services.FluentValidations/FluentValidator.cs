@@ -1,4 +1,4 @@
-using Bodde.Architecture.Domain.Models;
+using Bodde.Architecture.Domain.Validations;
 using FluentValidation;
 
 namespace Bodde.Architecture.Services.FluentValidations;

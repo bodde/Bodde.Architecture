@@ -1,6 +1,6 @@
 using Bodde.Common.Extensions;
 
-namespace Bodde.Architecture.Domain.Models;
+namespace Bodde.Architecture.Domain.Validations;
 
 public class ValidationResult
 {
@@ -19,10 +19,10 @@ public class ValidationError(string errorCode, string errorMessage, string[]? pr
 
 public class ValidationErrorRelatedResourcesExist<TKey>(string resourceName, TKey[] keyValues)
     : ValidationError(
-        ErrorCodes.RelatedResourcesExist,
+        ValidationErrorCodes.RelatedResourcesExist,
         $"{resourceName.Pluralize()} with keys '{keyValues.ToCsv()}' exist and prevent deletion.",
         []
     ) {}
 
 public class ValidationErrorInvalidOperation(string message)
-    : ValidationError(ErrorCodes.InvalidOperation, message) {}
+    : ValidationError(ValidationErrorCodes.InvalidOperation, message) {}
