@@ -1,8 +1,9 @@
 - [x] Reorganize Timesheet sample with features
 - [x] Rules framework
 - [x] Rules and validators registration as features
-- [X] Create RelatedEntitiesMustNotExistValidationRule extension for FluentValidation
-- [ ] Reorganize Domain interfaces and Application implementation into Rules, Validations, Services folders
+- [x] Create RelatedEntitiesMustNotExistValidationRule extension for FluentValidation
+- [x] Reorganize Domain interfaces and Application implementation into Rules, Validations, Services folders
+- [ ] Move Rules and Validation interfaces to Application level, no need to keep them ad Domain
 - [ ] IEndpoint, IGetManyEndpoint, IGetEndpoint, IPostEndpoint, IPutEndpoint, IDeleteEndpoint
 - [ ] IFeature as interface with feature name; a feature implements endpoints, rules, validations
 - [ ] Application and Domain levels as .NET Standard 2.0
