@@ -1,7 +1,6 @@
-using System;
 using Bodde.Architecture.Domain.Exceptions;
 using Bodde.Architecture.Domain.Models;
-using Bodde.Architecture.Domain.Services;
+using Bodde.Architecture.Domain.Validations;
 
 namespace Bodde.Architecture.Application.Services;
 

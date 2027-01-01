@@ -2,6 +2,7 @@ using Bodde.Architecture.Domain.Dto;
 using Bodde.Architecture.Domain.Entities;
 using Bodde.Architecture.Domain.Rules;
 using Bodde.Architecture.Domain.Services;
+using Bodde.Architecture.Domain.Validations;
 
 namespace Bodde.Architecture.Application.Services;
 

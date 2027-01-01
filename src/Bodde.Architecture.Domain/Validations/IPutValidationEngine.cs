@@ -1,6 +1,6 @@
 using Bodde.Architecture.Domain.Models;
 
-namespace Bodde.Architecture.Domain.Services;
+namespace Bodde.Architecture.Domain.Validations;
 
 public interface IPutValidationEngine<TRequestDto, TEntity>
 {
