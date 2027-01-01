@@ -1,5 +1,6 @@
 
 using Bodde.Architecture.Application.Services;
+using Bodde.Architecture.Application.Validations;
 using Bodde.Architecture.Domain.Rules;
 using Bodde.Architecture.Domain.Services;
 using Bodde.Architecture.Domain.Validations;

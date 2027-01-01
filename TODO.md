@@ -3,7 +3,7 @@
 - [x] Rules and validators registration as features
 - [x] Create RelatedEntitiesMustNotExistValidationRule extension for FluentValidation
 - [x] Reorganize Domain interfaces and Application implementation into Rules, Validations, Services folders
-- [ ] Move Rules and Validation interfaces to Application level, no need to keep them ad Domain
+- [ ] Move Rules and Validation interfaces to Application level, no need to keep them at Domain level
 - [ ] IEndpoint, IGetManyEndpoint, IGetEndpoint, IPostEndpoint, IPutEndpoint, IDeleteEndpoint
 - [ ] IFeature as interface with feature name; a feature implements endpoints, rules, validations
 - [ ] Application and Domain levels as .NET Standard 2.0
