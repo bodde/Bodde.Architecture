@@ -13,35 +13,15 @@ public class FluentValidator<T> : AbstractValidator<T>
         this.instance = instance;
     }
 
-    public ValidationResult Validate()
-    {
-        var result = base.Validate(instance);
-
-        return new ValidationResult
-        {
-            Errors = result.Errors
-                .Select(e => new ValidationError(
-                    e.ErrorCode,
-                    e.ErrorMessage,
-                    [ e.PropertyName ]
-                ))  
-                .ToList()
-        };
-    }
+    public ValidationResult Validate() 
+        => CreateValidationResult(Validate(instance));
 
     public async Task<ValidationResult> ValidateAsync(CancellationToken ct)
-    {
-        var result = await base.ValidateAsync(instance, ct).ConfigureAwait(false);
+        => CreateValidationResult(await ValidateAsync(instance, ct).ConfigureAwait(false));
+ 
+    private static ValidationResult CreateValidationResult(FluentValidation.Results.ValidationResult result) 
+        => new() { Errors = result.Errors.Select(e => CreateValidationError(e)).ToList() };
 
-        return new ValidationResult
-        {
-            Errors = result.Errors
-                .Select(e => new ValidationError(
-                    e.ErrorCode,
-                    e.ErrorMessage,
-                    [ e.PropertyName ]
-                ))  
-                .ToList()
-        };
-    }
+    private static ValidationError CreateValidationError(FluentValidation.Results.ValidationFailure e) 
+        => new(e.ErrorCode, e.ErrorMessage, [e.PropertyName]);
 }
