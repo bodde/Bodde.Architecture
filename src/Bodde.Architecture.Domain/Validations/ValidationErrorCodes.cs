@@ -9,3 +9,4 @@ public static class ValidationErrorCodes
     public const string RelatedResourceNotFound = "RelatedResourceNotFound";    
     public const string RelatedResourcesExist = "RelatedResourcesExist";
 }
+    

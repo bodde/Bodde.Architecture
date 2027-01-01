@@ -26,6 +26,15 @@ public static class RuleBuilderExtensions
             where TEntity : class, IEntity<TKey>
             where TKey : notnull, IEquatable<TKey> => ruleBuilder
                 .CustomAsync(RelatedEntitiesMustNotExistValidationRule<T, TProperty, TEntity, TKey>(repositoryService, foreignKeyName));
+
+        public IRuleBuilderOptionsConditions<T, TProperty> EnsureValueUniqueAsync<TEntity, TKey>(
+                IRepositoryService<TEntity, TKey> repositoryService,
+                string entityPropertyName, 
+                TKey? exceptEntityWithKey = null
+            )
+            where TEntity : class, IEntity<TKey>
+            where TKey : struct, IEquatable<TKey> => ruleBuilder
+                .CustomAsync(CreateEnsureValueUniqueValidationRule<T, TProperty, TEntity, TKey>(repositoryService, entityPropertyName, exceptEntityWithKey));
     }
 
     private static Func<TProperty, ValidationContext<T>, CancellationToken, Task> CreateEntityMustExistsValidationRule<T, TProperty, TEntity, TKey>(
@@ -64,7 +73,8 @@ public static class RuleBuilderExtensions
         {
             ArgumentNullException.ThrowIfNull(repositoryService);
 
-            var queryCriteria = new QueryCriteria(Filter: $"{foreignKeyName} eq {propertyValue}");
+            var propertyValueForCriteria = GetPropertyValueForCriteria(propertyValue);
+            var queryCriteria = new QueryCriteria(Filter: $"{foreignKeyName} eq {propertyValueForCriteria}");
             var entitiesExist = await repositoryService.ExistManyAsync(queryCriteria, ct);
 
             if(entitiesExist)
@@ -79,4 +89,48 @@ public static class RuleBuilderExtensions
                 ctx.AddFailure(failure);       
             }
         };
+
+    private static Func<TProperty, ValidationContext<T>, CancellationToken, Task> CreateEnsureValueUniqueValidationRule<T, TProperty, TEntity, TKey>(
+        IRepositoryService<TEntity, TKey> repositoryService, string entityPropertyName, TKey? exceptEntityWithKey = null)
+        where TEntity : class, IEntity<TKey>
+        where TKey: struct, IEquatable<TKey>
+        => async (propertyValue, ctx, ct) =>
+        {
+            ArgumentNullException.ThrowIfNull(repositoryService);
+
+            var propertyValueForCriteria = GetPropertyValueForCriteria(propertyValue);
+            var filter = exceptEntityWithKey.HasValue 
+                ? $"{entityPropertyName} eq {propertyValueForCriteria} and Id ne {exceptEntityWithKey.Value}"
+                : $"{entityPropertyName} eq {propertyValueForCriteria}";
+                
+            var queryCriteria = new QueryCriteria(filter);
+            var entitiesExist = await repositoryService.ExistManyAsync(queryCriteria, ct);
+
+            if(entitiesExist)
+            {
+                var failure = new ValidationFailure
+                {
+                    PropertyName = ctx.PropertyPath,
+                    ErrorCode = ValidationErrorCodes.InvalidValue,
+                    ErrorMessage = $"{typeof(TEntity).Name} with {entityPropertyName} {propertyValueForCriteria} already exists and prevent the requested operation."
+                };
+
+                ctx.AddFailure(failure);       
+            }
+        };
+
+    private static string GetPropertyValueForCriteria<TProperty>(TProperty propertyValue)
+    {
+        if(propertyValue is null)
+        {
+            return "null";
+        }
+
+        if(propertyValue is string propertyValueString)
+        {
+            return propertyValueString.SingleQuote();
+        }
+
+        return propertyValue.ToString() ?? "null";;
+    }
 }
