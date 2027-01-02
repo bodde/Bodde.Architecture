@@ -23,7 +23,10 @@ public record Create : Upsert {}
 public record Update : Upsert {}
 
 
-public class Crud(IRepositoryService<Project, long> projectRepository) : 
+public class Crud(
+    IRepositoryService<Project, long> projectRepository,
+    IRepositoryService<Customer, long> customerRepository
+    ) : 
     IPostValidator<Create>, 
     IPutValidator<Update, Customer>,
     IDeleteValidator<Customer>
@@ -31,37 +34,18 @@ public class Crud(IRepositoryService<Project, long> projectRepository) :
     public Task<ValidationResult> ValidatePostAsync(Create requestDto, CancellationToken ct = default)
         => CreateUpsertValidator(requestDto).ValidateAsync(ct);
 
-    public Task<ValidationResult> ValidatePutAsync(Update requestDto, Customer entity,  CancellationToken ct = default)
-        => CreateUpsertValidator(requestDto).ValidateAsync(ct);
+    public Task<ValidationResult> ValidatePutAsync(Update requestDto, Customer entity, CancellationToken ct = default)
+        => CreateUpsertValidator(requestDto, entity.Id).ValidateAsync(ct);
 
     public Task<ValidationResult> ValidateDeleteAsync(Customer entity, CancellationToken ct = default)
         => CreateDeleteValidator(entity).ValidateAsync(ct);
 
-    // private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto dto)
-    //     where TDto : Upsert
-    // {
-    //     var validator = new FluentValidator<TDto>(dto, cfg =>
-    //     {
-    //         cfg.RuleFor(x => x.Name)
-    //             .NotEmpty()
-    //             .WithErrorCode(ErrorCodes.Required)
-    //             ;
-    //     });
-
-    //     return validator;
-    // }
-
-    // private FluentValidator<Customer> CreateDeleteValidator(Customer entity)
-    // {
-    //     return new FluentValidator<Customer>(entity, cfg =>
-    //     {
-    //         cfg.RuleFor(x => x.Id).RelatedEntitiesMustNotExistAsync(projectRepository, nameof(Project.CustomerId));
-    //     });
-    // }
-
-    private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto requestDto) where TDto : Upsert
-        => new(requestDto, cfg => cfg.RuleFor(x => x.Name).NotEmpty().WithErrorCode(ValidationErrorCodes.Required));
+    private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto requestDto, long? entityId = null) where TDto : Upsert
+        => new(requestDto, cfg => { 
+            cfg.RuleFor(dto => dto.Name).NotEmpty().WithErrorCode(ValidationErrorCodes.Required);
+            cfg.RuleFor(dto => dto.Name).EntityWithValuesMustBeUniqueAsync(customerRepository, entity => entity.Name, exceptEntityWithKey: entityId);
+        });
 
     private FluentValidator<Customer> CreateDeleteValidator(Customer entity)
-        => new(entity, cfg => cfg.RuleFor(x => x.Id).RelatedEntitiesMustNotExistAsync(projectRepository, nameof(Project.CustomerId)));
+        => new(entity, cfg => cfg.RuleFor(x => x.Id).DependentEntitiesMustNotExistAsync(projectRepository, nameof(Project.CustomerId)));
 }
