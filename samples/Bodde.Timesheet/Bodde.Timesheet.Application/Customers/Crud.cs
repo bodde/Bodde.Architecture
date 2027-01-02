@@ -34,16 +34,16 @@ public class Crud(
     public Task<ValidationResult> ValidatePostAsync(Create requestDto, CancellationToken ct = default)
         => CreateUpsertValidator(requestDto).ValidateAsync(ct);
 
-    public Task<ValidationResult> ValidatePutAsync(Update requestDto, Customer entity,  CancellationToken ct = default)
+    public Task<ValidationResult> ValidatePutAsync(Update requestDto, Customer entity, CancellationToken ct = default)
         => CreateUpsertValidator(requestDto, entity.Id).ValidateAsync(ct);
 
     public Task<ValidationResult> ValidateDeleteAsync(Customer entity, CancellationToken ct = default)
         => CreateDeleteValidator(entity).ValidateAsync(ct);
 
-    private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto requestDto, long? exceptEntityId = null) where TDto : Upsert
+    private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto requestDto, long? entityId = null) where TDto : Upsert
         => new(requestDto, cfg => { 
             cfg.RuleFor(dto => dto.Name).NotEmpty().WithErrorCode(ValidationErrorCodes.Required);
-            cfg.RuleFor(dto => dto.Name).EnsureValueUniqueAsync(customerRepository, entity => entity.Name, exceptEntityId);
+            cfg.RuleFor(dto => dto.Name).EntityWithValuesMustBeUniqueAsync(customerRepository, entity => entity.Name, exceptEntityWithKey: entityId);
         });
 
     private FluentValidator<Customer> CreateDeleteValidator(Customer entity)

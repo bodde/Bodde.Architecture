@@ -40,6 +40,7 @@ public record Update : Upsert { }
 
 public class Crud(
     IRepositoryService<Customer, long> customerRepository,
+    IRepositoryService<Project, long> projectRepository,
     IRepositoryService<Entry, long> entryRepository
     )
     : IPostValidator<Create>
@@ -50,22 +51,27 @@ public class Crud(
         => CreateUpsertValidator(requestDto).ValidateAsync(ct);
 
     public Task<ValidationResult> ValidatePutAsync(Update requestDto, Project entity, CancellationToken ct = default)
-        => CreateUpsertValidator(requestDto).ValidateAsync(ct);
+        => CreateUpsertValidator(requestDto, entityId: entity.Id).ValidateAsync(ct);
 
     public Task<ValidationResult> ValidateDeleteAsync(Project entity, CancellationToken ct = default)
         => CreateDeleteValidator(entity).ValidateAsync(ct);
 
-    private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto requestDto) where TDto : Upsert
+    private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto requestDto, long? entityId = null) where TDto : Upsert
         => new(requestDto, cfg =>
         {
-            cfg.RuleFor(x => x.Name).NotEmpty().WithErrorCode(ValidationErrorCodes.Required);
-            cfg.RuleFor(x => x.CustomerId).NotNull().WithErrorCode(ValidationErrorCodes.Required);
-            cfg.RuleFor(x => x.CustomerId).EntityMustExistAsync(customerRepository);
+            cfg.RuleFor(dto => dto.Name).NotEmpty().WithErrorCode(ValidationErrorCodes.Required);
+            cfg.RuleFor(dto => dto.CustomerId).NotNull().WithErrorCode(ValidationErrorCodes.Required);
+            cfg.RuleFor(dto => dto.CustomerId).EntityMustExistAsync(customerRepository);
+            cfg.RuleFor(dto => dto.Name).EntityWithValuesMustBeUniqueAsync(
+                projectRepository, 
+                entity => entity.Name, 
+                otherExpressions: [(entity => entity.CustomerId, dto => dto.CustomerId!)],
+                exceptEntityWithKey: entityId);
         });
 
     private FluentValidator<Project> CreateDeleteValidator(Project entity)
         => new(entity, cfg =>
         {
-            cfg.RuleFor(x => x.Id).DependentEntitiesMustNotExistAsync(entryRepository, nameof(Entry.ProjectId));
+            cfg.RuleFor(dto => dto.Id).DependentEntitiesMustNotExistAsync(entryRepository, nameof(Entry.ProjectId));
         });
 }
