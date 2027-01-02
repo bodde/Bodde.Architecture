@@ -5,7 +5,7 @@
 - [x] Create reusable validator rule for existance of entities specified by id into post and put requests
 - [x] Reorganize Domain interfaces and Application implementation into Rules, Validations, Services folders
 - [x] Create reusable validators for unique constraints for put and post
-- [ ] Enhance validator for unique constraints with multiple fields; for example Project with same CustomerId and Name
+- [x] Enhance validator for unique constraints with multiple fields; for example Project with same CustomerId and Name
 - [ ] Application and Domain levels as .NET Standard 2.0
 - [ ] Presentation and Infrastructure levels as .NET 8, 9, 10
 - [ ] Publish Nuget packages
