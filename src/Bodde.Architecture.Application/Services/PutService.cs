@@ -20,12 +20,12 @@ public class PutService<TEntity, TKey, TRequestDto, TResultDto>(
     {
         var entity = await repositoryService.GetOrThrowAsync(request.Key, trackEntity: true, ct);
 
-        await validationEngine.ValidateOrThrowAsync(request.Data, entity);
+        await validationEngine.ValidateOrThrowAsync(request.Data, entity, ct);
 
         var updatedEntity = mapper.Map(entity, request.Data);
 
         var context = CreateRuleContext(request, entity, updatedEntity);
-        updatedEntity = await ruleEngine.ExecuteAsync(context);
+        updatedEntity = await ruleEngine.ExecuteAsync(context, ct);
 
         updatedEntity = await repositoryService.UpdateAsync(updatedEntity, ct);
 
