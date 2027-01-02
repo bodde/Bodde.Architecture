@@ -42,8 +42,8 @@ public class Crud(
 
     private FluentValidator<TDto> CreateUpsertValidator<TDto>(TDto requestDto, long? exceptEntityId = null) where TDto : Upsert
         => new(requestDto, cfg => { 
-            cfg.RuleFor(x => x.Name).NotEmpty().WithErrorCode(ValidationErrorCodes.Required);
-            cfg.RuleFor(x => x.Name).EnsureValueUniqueAsync(customerRepository, nameof(Customer.Name), exceptEntityId);
+            cfg.RuleFor(dto => dto.Name).NotEmpty().WithErrorCode(ValidationErrorCodes.Required);
+            cfg.RuleFor(dto => dto.Name).EnsureValueUniqueAsync(customerRepository, entity => entity.Name, exceptEntityId);
         });
 
     private FluentValidator<Customer> CreateDeleteValidator(Customer entity)

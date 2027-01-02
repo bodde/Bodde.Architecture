@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Bodde.Architecture.Domain.Dto;
 using Bodde.Architecture.Domain.Entities;
 using Bodde.Architecture.Domain.Services;
@@ -29,13 +30,18 @@ public static class RuleBuilderExtensions
 
         public IRuleBuilderOptionsConditions<T, TProperty> EnsureValueUniqueAsync<TEntity, TKey>(
                 IRepositoryService<TEntity, TKey> repositoryService,
-                string entityPropertyName, 
+                Expression<Func<TEntity, TProperty>> propertyExpression,
                 TKey? exceptEntityWithKey = null
             )
             where TEntity : class, IEntity<TKey>
             where TKey : struct, IEquatable<TKey> => ruleBuilder
-                .CustomAsync(CreateEnsureValueUniqueValidationRule<T, TProperty, TEntity, TKey>(repositoryService, entityPropertyName, exceptEntityWithKey));
+                .CustomAsync(CreateEnsureValueUniqueValidationRule<T, TProperty, TEntity, TKey>(repositoryService, GetPropertyName(propertyExpression), exceptEntityWithKey));
     }
+
+    private static string GetPropertyName<T, TProperty>(Expression<Func<T, TProperty>> propertyExpression)
+        => propertyExpression.Body is MemberExpression memberExpression
+            ? memberExpression.Member.Name
+            : throw new ArgumentException("Invalid property expression", nameof(propertyExpression));
 
     private static Func<TProperty, ValidationContext<T>, CancellationToken, Task> CreateEntityMustExistsValidationRule<T, TProperty, TEntity, TKey>(
         IRepositoryService<TEntity, TKey> repositoryService
