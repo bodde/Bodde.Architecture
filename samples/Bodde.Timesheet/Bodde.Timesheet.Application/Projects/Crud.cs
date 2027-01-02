@@ -66,6 +66,6 @@ public class Crud(
     private FluentValidator<Project> CreateDeleteValidator(Project entity)
         => new(entity, cfg =>
         {
-            cfg.RuleFor(x => x.Id).RelatedEntitiesMustNotExistAsync(entryRepository, nameof(Entry.ProjectId));
+            cfg.RuleFor(x => x.Id).DependentEntitiesMustNotExistAsync(entryRepository, nameof(Entry.ProjectId));
         });
 }

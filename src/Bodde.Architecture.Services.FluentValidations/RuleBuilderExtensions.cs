@@ -19,7 +19,7 @@ public static class RuleBuilderExtensions
             where TKey : notnull, IEquatable<TKey> => ruleBuilder
                 .CustomAsync(CreateEntityMustExistsValidationRule<T, TProperty, TEntity, TKey>(repositoryService));
 
-        public IRuleBuilderOptionsConditions<T, TProperty> RelatedEntitiesMustNotExistAsync<TEntity, TKey>(
+        public IRuleBuilderOptionsConditions<T, TProperty> DependentEntitiesMustNotExistAsync<TEntity, TKey>(
                 IRepositoryService<TEntity, TKey> repositoryService,
                 string foreignKeyName
             )
